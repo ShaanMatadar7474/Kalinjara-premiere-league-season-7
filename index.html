@@ -1,1178 +1,712 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KPL — Kalinjara Premier League | Season 7</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #070b14;
-      color: #f8fafc;
-    }
-    .font-sport {
-      font-family: 'Chakra Petch', sans-serif;
-    }
-    .glass-card {
-      background: linear-gradient(145deg, rgba(17, 25, 40, 0.9), rgba(10, 15, 28, 0.95));
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
-    }
-    .gold-gradient {
-      background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
-    }
-    .emerald-gradient {
-      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-    }
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #070b14;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #1e293b;
-      border-radius: 999px;
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>KPL — Kalinjara Premier League | Season 7</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body{font-family:'Plus Jakarta Sans',sans-serif;background:#070b14;color:#f8fafc}
+  .font-sport{font-family:'Chakra Petch',sans-serif}
+  .glass-card{background:linear-gradient(145deg,rgba(17,25,40,.9),rgba(10,15,28,.95));border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 30px -10px rgba(0,0,0,.6)}
+  .gold-gradient{background:linear-gradient(135deg,#fbbf24,#d97706)}
+  .emerald-gradient{background:linear-gradient(135deg,#10b981,#059669)}
+  .inp{width:100%;padding:.5rem .75rem;border-radius:.75rem;background:#0f172a;border:1px solid rgba(255,255,255,.1);font-size:.875rem;color:#fff}
+  .lbl{display:block;font-size:11px;color:#94a3b8;margin-bottom:4px}
+  .nav-tab{padding:.5rem 1rem;border-radius:.5rem;font-size:.8rem;font-weight:600;white-space:nowrap;color:#cbd5e1}
+  th{padding:.8rem .75rem}
+</style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-amber-500 selection:text-slate-950">
+<body class="min-h-screen flex flex-col">
 
-  <!-- Top Navbar -->
-  <header class="sticky top-0 z-40 bg-[#070b14]/90 backdrop-blur-md border-b border-white/10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-3 cursor-pointer" onclick="switchPage('home')">
-        <div class="w-10 h-10 rounded-xl gold-gradient flex items-center justify-center text-slate-950 font-sport font-bold text-xl shadow-lg shadow-amber-500/20">
-          KPL
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="font-sport font-bold text-lg sm:text-xl tracking-wide text-white leading-none">
-              KALINJARA PREMIER LEAGUE
-            </h1>
-            <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30">
-              Season 7
-            </span>
-          </div>
-          <p class="text-[11px] text-slate-400 mt-0.5">Official Village Tournament Portal • Verified Live Stats</p>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2 sm:gap-3">
-        <div id="adminBadge" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-semibold">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          Admin: Shaan
-        </div>
-        <button id="authBtn" onclick="handleAuthClick()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-white border border-white/10">
-          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-          </svg>
-          <span id="authBtnText">Admin Login</span>
-        </button>
+<header class="sticky top-0 z-40 bg-[#070b14]/90 backdrop-blur-md border-b border-white/10">
+  <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3 cursor-pointer" onclick="switchPage('home')">
+      <div class="w-10 h-10 rounded-xl gold-gradient flex items-center justify-center text-slate-950 font-sport font-bold text-xl">KPL</div>
+      <div>
+        <h1 class="font-sport font-bold text-lg sm:text-xl text-white leading-none">KALINJARA PREMIER LEAGUE <span class="text-xs text-amber-400">Season 7</span></h1>
+        <p class="text-[11px] text-slate-400 mt-0.5">Official village tournament portal • Live scores</p>
       </div>
     </div>
-
-    <!-- Navigation Tabs -->
-    <nav class="border-t border-white/5 bg-[#0a0f1c]">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-1 overflow-x-auto py-2 no-scrollbar">
-        <button onclick="switchPage('home')" id="nav-home" class="nav-tab px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-amber-500 text-slate-950">
-          Overview & Caps
-        </button>
-        <button onclick="switchPage('teams')" id="nav-teams" class="nav-tab px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition text-slate-300 hover:bg-white/5">
-          Teams & Points Table
-        </button>
-        <button onclick="switchPage('players')" id="nav-players" class="nav-tab px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition text-slate-300 hover:bg-white/5">
-          Players & Sixes Leaderboard
-        </button>
-        <button onclick="switchPage('matches')" id="nav-matches" class="nav-tab px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition text-slate-300 hover:bg-white/5">
-          Matches & Results
-        </button>
-        <button onclick="switchPage('audit')" id="nav-audit" class="nav-tab px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition text-slate-300 hover:bg-white/5 flex items-center gap-1.5">
-          <span>Verified Timestamp Log</span>
-          <span id="logCountBadge" class="px-1.5 py-0.2 text-[10px] rounded-full bg-emerald-500/20 text-emerald-400">0</span>
-        </button>
-        <button onclick="switchPage('admin')" id="nav-admin" class="hidden nav-tab px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition text-emerald-400 bg-emerald-500/10 border border-emerald-500/30">
-          + Admin Control Panel
-        </button>
-      </div>
-    </nav>
-  </header>
-
-  <!-- Main Content -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-
-    <!-- PAGE 1: HOME / OVERVIEW -->
-    <section id="page-home" class="page-section space-y-6">
-      <div class="glass-card rounded-2xl p-6 sm:p-8 relative overflow-hidden">
-        <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-amber-500/10 blur-3xl pointer-events-none"></div>
-        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div>
-            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-semibold mb-3">
-              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-              100% Tamper-Proof • Timestamp Verified By Admin Shaan
-            </span>
-            <h2 class="font-sport text-2xl sm:text-4xl font-bold text-white tracking-tight">
-              Kalinjara Premier League <span class="text-amber-400">Season 7</span>
-            </h2>
-            <p class="text-slate-400 text-sm sm:text-base mt-2 max-w-2xl">
-              Har boundary, six, wicket aur match result exact upload date aur time ke saath recorded hai. Koi bhi khiladi ya darshak kabhi bhi live stats verify kar sakta hai.
-            </p>
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-2 gap-3 shrink-0">
-            <div class="bg-slate-900/90 border border-white/10 rounded-xl p-3.5 text-center">
-              <div id="statTotalTeams" class="font-sport text-2xl font-bold text-white">0</div>
-              <div class="text-[11px] text-slate-400 uppercase tracking-wider">Teams</div>
-            </div>
-            <div class="bg-slate-900/90 border border-white/10 rounded-xl p-3.5 text-center">
-              <div id="statTotalPlayers" class="font-sport text-2xl font-bold text-amber-400">0</div>
-              <div class="text-[11px] text-slate-400 uppercase tracking-wider">Players</div>
-            </div>
-            <div class="bg-slate-900/90 border border-white/10 rounded-xl p-3.5 text-center">
-              <div id="statTotalSixes" class="font-sport text-2xl font-bold text-emerald-400">0</div>
-              <div class="text-[11px] text-slate-400 uppercase tracking-wider">Total Sixes</div>
-            </div>
-            <div class="bg-slate-900/90 border border-white/10 rounded-xl p-3.5 text-center">
-              <div id="statTotalRuns" class="font-sport text-2xl font-bold text-sky-400">0</div>
-              <div class="text-[11px] text-slate-400 uppercase tracking-wider">Total Runs</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="glass-card rounded-2xl p-5 border-t-4 border-t-orange-500">
-          <div class="flex items-center justify-between mb-3">
-            <span class="text-xs font-bold uppercase tracking-wider text-orange-400">Orange Cap • Most Runs</span>
-            <span class="px-2 py-0.5 rounded bg-orange-500/15 text-orange-300 text-xs font-semibold">Batting</span>
-          </div>
-          <div id="orangeCapCard" class="text-slate-400 text-sm">Abhi koi player data upload nahi hua hai.</div>
-        </div>
-
-        <div class="glass-card rounded-2xl p-5 border-t-4 border-t-amber-400">
-          <div class="flex items-center justify-between mb-3">
-            <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Sixes King • Most 6s</span>
-            <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 text-xs font-semibold">Power Hitter</span>
-          </div>
-          <div id="sixesKingCard" class="text-slate-400 text-sm">Abhi koi player data upload nahi hua hai.</div>
-        </div>
-
-        <div class="glass-card rounded-2xl p-5 border-t-4 border-t-purple-500">
-          <div class="flex items-center justify-between mb-3">
-            <span class="text-xs font-bold uppercase tracking-wider text-purple-400">Purple Cap • Most Wickets</span>
-            <span class="px-2 py-0.5 rounded bg-purple-500/15 text-purple-300 text-xs font-semibold">Bowling</span>
-          </div>
-          <div id="purpleCapCard" class="text-slate-400 text-sm">Abhi koi player data upload nahi hua hai.</div>
-        </div>
-      </div>
-
-      <div class="glass-card rounded-2xl p-5 sm:p-6">
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="font-sport text-lg font-bold text-white">Latest Verified Score Uploads</h3>
-          <button onclick="switchPage('audit')" class="text-xs font-semibold text-amber-400 hover:underline">View Full Audit Log →</button>
-        </div>
-        <div id="homeRecentLogs" class="space-y-2.5 text-sm text-slate-400">
-          Abhi tak koi record upload nahi hua hai. Admin Login karke data add karein.
-        </div>
-      </div>
-  </section>
-      <!-- PAGE 2: TEAMS & POINTS TABLE -->
-    <section id="page-teams" class="page-section hidden space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 class="font-sport text-2xl font-bold text-white">Season 7 Points Table & Squads</h2>
-          <p class="text-xs sm:text-sm text-slate-400">Points aur Net Run Rate (NRR) ke hisab se live ranking</p>
-        </div>
-      </div>
-
-      <div class="glass-card rounded-2xl overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-900/90 border-b border-white/10 text-[11px] uppercase tracking-wider text-slate-400">
-                <th class="py-3.5 px-4">Pos</th>
-                <th class="py-3.5 px-4">Team</th>
-                <th class="py-3.5 px-3 text-center">M</th>
-                <th class="py-3.5 px-3 text-center">W</th>
-                <th class="py-3.5 px-3 text-center">L</th>
-                <th class="py-3.5 px-3 text-center">NRR</th>
-                <th class="py-3.5 px-4 text-center">PTS</th>
-                <th class="py-3.5 px-4 text-right admin-col hidden">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="pointsTableBody" class="divide-y divide-white/5 text-sm">
-              <tr>
-                <td colspan="8" class="py-8 text-center text-slate-400">Koi team add nahi ki gayi hai.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="teamsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-    </section>
-
-    <!-- PAGE 3: PLAYERS & SIXES LEADERBOARD -->
-    <section id="page-players" class="page-section hidden space-y-6">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h2 class="font-sport text-2xl font-bold text-white">Players Stats & Sixes Leaderboard</h2>
-          <p class="text-xs sm:text-sm text-slate-400">Khiladi ke naam, team, runs, fours, sixes aur wickets</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <input type="text" id="playerSearch" oninput="renderAll()" placeholder="Search player..." class="px-3.5 py-2 rounded-xl bg-slate-900 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500" />
-          <select id="teamFilter" onchange="renderAll()" class="px-3.5 py-2 rounded-xl bg-slate-900 border border-white/10 text-sm text-white focus:outline-none focus:border-amber-500">
-            <option value="ALL">All Teams</option>
-          </select>
-          <select id="sortPlayers" onchange="renderAll()" class="px-3.5 py-2 rounded-xl bg-slate-900 border border-white/10 text-sm text-white focus:outline-none focus:border-amber-500">
-            <option value="runs">Sort: Highest Runs</option>
-            <option value="sixes">Sort: Most Sixes (6s)</option>
-            <option value="wickets">Sort: Most Wickets</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="glass-card rounded-2xl overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-900/90 border-b border-white/10 text-[11px] uppercase tracking-wider text-slate-400">
-                <th class="py-3.5 px-4">#</th>
-                <th class="py-3.5 px-4">Player Name</th>
-                <th class="py-3.5 px-4">Team</th>
-                <th class="py-3.5 px-3 text-center">Runs</th>
-                <th class="py-3.5 px-3 text-center">Balls</th>
-                <th class="py-3.5 px-3 text-center">4s</th>
-                <th class="py-3.5 px-3 text-center text-amber-400">6s</th>
-                <th class="py-3.5 px-3 text-center">SR</th>
-                <th class="py-3.5 px-3 text-center text-purple-400">Wkts</th>
-                <th class="py-3.5 px-4 text-right">Last Updated</th>
-                <th class="py-3.5 px-4 text-right admin-col hidden">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="playersTableBody" class="divide-y divide-white/5 text-sm">
-              <tr>
-                <td colspan="11" class="py-8 text-center text-slate-400">Abhi koi player registered nahi hai.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- PAGE 4: MATCHES & RESULTS -->
-    <section id="page-matches" class="page-section hidden space-y-6">
-      <div>
-        <h2 class="font-sport text-2xl font-bold text-white">Season 7 Match Center</h2>
-        <p class="text-xs sm:text-sm text-slate-400">Live scorecards, completed results aur upcoming fixtures</p>
-      </div>
-      <div id="matchesList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="glass-card rounded-2xl p-8 text-center text-slate-400 col-span-full">
-          Abhi tak koi match upload nahi kiya gaya hai.
-        </div>
-      </div>
-    </section>
-
-    <!-- PAGE 5: VERIFIED AUDIT LOG -->
-    <section id="page-audit" class="page-section hidden space-y-6">
-      <div class="glass-card rounded-2xl p-5 sm:p-6 border-l-4 border-l-emerald-500">
-        <h2 class="font-sport text-xl sm:text-2xl font-bold text-white">Anti-Cheating Verified Timestamp Log</h2>
-        <p class="text-xs sm:text-sm text-slate-400 mt-1">
-          Sirf authorized Admin (<span class="text-emerald-400 font-semibold">Shaan</span>) hi data upload ya edit kar sakta hai. Har upload ka exact date aur time (seconds ke saath) yahan permanently lock hota hai.
-        </p>
-      </div>
-
-      <div id="auditLogList" class="space-y-3">
-        <div class="glass-card rounded-2xl p-8 text-center text-slate-400">
-          Koi timestamp log maujood nahi hai.
-        </div>
-      </div>
-    </section>
-        <!-- PAGE 6: ADMIN CONTROL PANEL -->
-    <section id="page-admin" class="page-section hidden space-y-6">
-      <div class="glass-card rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-emerald-500/30">
-        <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Authorized Admin Session</span>
-          <h2 class="font-sport text-2xl font-bold text-white">KPL Season 7 Data Manager</h2>
-          <p class="text-xs text-slate-400 mt-0.5">Har submit par exact current Indian Date & Time automatic record hoga.</p>
-        </div>
-        <button onclick="resetAllData()" class="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 border border-rose-500/30 text-xs font-semibold transition">
-          Clear All Data
-        </button>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- 1. Add / Edit Team -->
-        <div class="glass-card rounded-2xl p-5 space-y-4">
-          <div class="flex items-center justify-between">
-            <h3 id="teamFormTitle" class="font-sport text-lg font-bold text-amber-400">1. Add New Team</h3>
-            <button id="cancelTeamEditBtn" onclick="resetTeamForm()" class="hidden text-xs text-slate-400 hover:text-white">Cancel Edit</button>
-          </div>
-          <form onsubmit="saveTeam(event)" class="space-y-3">
-            <input type="hidden" id="editTeamId" />
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">Team Full Name *</label>
-              <input type="text" id="teamName" required placeholder="e.g. Kalinjara Kings" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-white/10 text-sm text-white" />
-            </div>
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-xs text-slate-400 mb-1">Short Code *</label>
-                <input type="text" id="teamCode" required maxlength="4" placeholder="e.g. KLG" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-white/10 text-sm text-white uppercase" />
-              </div>
-              <div>
-                <label class="block text-xs text-slate-400 mb-1">Captain Name *</label>
-                <input type="text" id="teamCaptain" required placeholder="Captain" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-white/10 text-sm text-white" />
-              </div>
-            </div>
-            <div class="grid grid-cols-4 gap-2">
-              <div>
-                <label class="block text-[11px] text-slate-400 mb-1">Played</label>
-                <input type="number" id="teamPlayed" value="0" min="0" class="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-white/10 text-sm text-white" />
-              </div>
-              <div>
-                <label class="block text-[11px] text-slate-400 mb-1">Won</label>
-                <input type="number" id="teamWon" value="0" min="0" class="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-white/10 text-sm text-white" />
-              </div>
-              <div>
-                <label class="block text-[11px] text-slate-400 mb-1">Lost</label>
-                <input type="number" id="teamLost" value="0" min="0" class="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-white/10 text-sm text-white" />
-              </div>
-              <div>
-                <label class="block text-[11px] text-slate-400 mb-1">NRR</label>
-                <input type="text" id="teamNrr" value="+0.000" placeholder="+0.500" class="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-white/10 text-sm text-white" />
-              </div>
-            </div>
-            <button type="submit" id="teamSubmitBtn" class="w-full py-2.5 rounded-xl gold-gradient text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/20 hover:opacity-95 transition">
-              Save Team & Stamp Time
-            </button>
-          </form>
-        </div>
-
-        <!-- 2. Add / Update Player -->
-        <div class="glass-card rounded-2xl p-5 space-y-4">
-          <div class="flex items-center justify-between">
-            <h3 id="playerFormTitle" class="font-sport text-lg font-bold text-emerald-400">2. Add / Update Player</h3>
-            <button id="cancelPlayerEditBtn" onclick="resetPlayerForm()" class="hidden text-xs text-slate-400 hover:text-white">Cancel Edit</button>
-          </div>
-          <form onsubmit="savePlayer(event)" class="space-y-3">
-            <input type="hidden" id="editPlayerId" />
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">Player Name *</label>
-              <input type="text" id="playerName" required placeholder="e.g. Shaan Matadar" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-white/10 text-sm text-white" />
-            </div>
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-xs text-slate-400 mb-1">Select Team *</label>
-                <select id="playerTeam" required class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-sm text-white">
-                  <option value="">-- Pehle Team Add Karein --</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs text-slate-400 mb-1">Role</label>
-                <select id="playerRole" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-sm text-white">
-                  <option value="All-Rounder">All-Rounder</option>
-                  <option value="Batsman">Batsman</option>
-                  <option value="Bowler">Bowler</option>
-                  <option value="WK-Batsman">WK-Batsman</option>
-                </select>
-              </div>
-            </div>
-            <div class="grid grid-cols-3 gap-2">
-              <div>
-                <label class="block text-[11px] text-slate-400 mb-1">Total Runs</label>
-                <input type="number" id="playerRuns" value="0" min="0" class="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-white/10 text-sm text-white" />
-              </div>
-              <div>
-                <label class="block text-[11px] text-slate-400 mb-1">Balls Faced</label>
-                <input type="number" id="playerBalls" value="0" min="0" class="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-white/10 text-sm text-white" />
-              </div>
-              <div>
-                <label class="block text-[11px] text-slate-400 mb-1">Fours (4s)</label>
-                <input type="number" id="playerFours" value="0" min="0" class="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-white/10 text-sm text-white" />
-              </div>
-            </div>
-            <div class="grid grid-cols-3 gap-2">
-              <div>
-                <label class="block text-[11px] text-amber-400 font-semibold mb-1">Sixes (6s)</label>
-                <input type="number" id="playerSixes" value="0" min="0" class="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-amber-500/40 text-sm text-white" />
-              </div>
-              <div>
-                <label class="block text-[11px] text-purple-400 font-semibold mb-1">Wickets</label>
-                <input type="number" id="playerWickets" value="0" min="0" class="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-purple-500/40 text-sm text-white" />
-              </div>
-              <div>
-                <label class="block text-[11px] text-slate-400 mb-1">Matches</label>
-                <input type="number" id="playerMatches" value="1" min="0" class="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-white/10 text-sm text-white" />
-              </div>
-            </div>
-            <button type="submit" id="playerSubmitBtn" class="w-full py-2.5 rounded-xl emerald-gradient text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20 hover:opacity-95 transition">
-              Upload Player Stats & Stamp Time
-            </button>
-          </form>
-        </div>
-
-        <!-- 3. Upload Match Result -->
-        <div class="glass-card rounded-2xl p-5 space-y-4">
-          <h3 class="font-sport text-lg font-bold text-sky-400">3. Upload Match Scorecard</h3>
-          <form onsubmit="saveMatch(event)" class="space-y-3">
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-xs text-slate-400 mb-1">Match Title *</label>
-                <input type="text" id="matchNumber" required placeholder="e.g. Match #1" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-sm text-white" />
-              </div>
-              <div>
-                <label class="block text-xs text-slate-400 mb-1">Status *</label>
-                <select id="matchStatus" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-sm text-white">
-                  <option value="COMPLETED">Completed</option>
-                  <option value="LIVE">Live Now</option>
-                  <option value="UPCOMING">Upcoming</option>
-                </select>
-              </div>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-xs text-slate-400 mb-1">Team A *</label>
-                <select id="matchTeamA" required class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-sm text-white">
-                  <option value="">-- Select --</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs text-slate-400 mb-1">Team A Score</label>
-                <input type="text" id="matchScoreA" placeholder="e.g. 112/4 (10 ov)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-sm text-white" />
-              </div>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-xs text-slate-400 mb-1">Team B *</label>
-                <select id="matchTeamB" required class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-sm text-white">
-                  <option value="">-- Select --</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs text-slate-400 mb-1">Team B Score</label>
-                <input type="text" id="matchScoreB" placeholder="e.g. 108/7 (10 ov)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-sm text-white" />
-              </div>
-            </div>
-            <div>
-              <label class="block text-xs text-slate-400 mb-1">Result / Match Summary *</label>
-              <input type="text" id="matchSummary" required placeholder="e.g. Kalinjara Kings won by 4 runs" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-white/10 text-sm text-white" />
-            </div>
-            <button type="submit" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition">
-              Publish Match & Stamp Time
-            </button>
-          </form>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Admin Login Modal -->
-  <div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-    <div class="glass-card rounded-2xl max-w-sm w-full p-6 space-y-5 border border-amber-500/30">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 class="font-sport text-xl font-bold text-white">Admin Verification</h3>
-          <p class="text-xs text-slate-400">Sirf authorized admin hi score upload kar sakta hai</p>
-        </div>
-        <button onclick="closeLoginModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
-      </div>
-      <form onsubmit="submitLogin(event)" class="space-y-4">
-        <div>
-          <label class="block text-xs text-slate-300 mb-1">Username</label>
-          <input type="text" id="loginUser" required placeholder="Enter admin username" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/10 text-sm text-white focus:outline-none focus:border-amber-500" />
-        </div>
-        <div>
-          <label class="block text-xs text-slate-300 mb-1">Password</label>
-          <input type="password" id="loginPass" required placeholder="Enter password" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-white/10 text-sm text-white focus:outline-none focus:border-amber-500" />
-        </div>
-        <p id="loginError" class="hidden text-xs text-rose-400 font-medium">Galat Username ya Password! Access Denied.</p>
-        <button type="submit" class="w-full py-2.5 rounded-xl gold-gradient text-slate-950 font-bold text-sm">
-          Unlock Admin Panel
-        </button>
-      </form>
+    <div class="flex items-center gap-2">
+      <div id="adminBadge" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-semibold"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Admin</div>
+      <button onclick="handleAuthClick()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 border border-white/10"><span id="authBtnText">Admin Login</span></button>
     </div>
   </div>
+  <nav class="border-t border-white/5 bg-[#0a0f1c]">
+    <div class="max-w-7xl mx-auto px-4 flex gap-1 overflow-x-auto py-2">
+      <button onclick="switchPage('home')" id="nav-home" class="nav-tab">Overview & Caps</button>
+      <button onclick="switchPage('teams')" id="nav-teams" class="nav-tab">Points Table</button>
+      <button onclick="switchPage('players')" id="nav-players" class="nav-tab">Players & Sixes</button>
+      <button onclick="switchPage('matches')" id="nav-matches" class="nav-tab">Results</button>
+      <button onclick="switchPage('audit')" id="nav-audit" class="nav-tab">Timestamp Log <span id="logCountBadge" class="px-1.5 text-[10px] rounded-full bg-emerald-500/20 text-emerald-400">0</span></button>
+      <button onclick="switchPage('admin')" id="nav-admin" class="nav-tab hidden !text-emerald-400 bg-emerald-500/10">+ Admin Panel</button>
+    </div>
+  </nav>
+</header>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs sm:text-sm shadow-2xl"></div>
+<main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
 
-  <footer class="border-t border-white/10 bg-[#050810] py-5 text-center text-xs text-slate-500">
-    Kalinjara Premier League (KPL) • Season 7 Official Digital Scoreboard • Verified & Managed by Admin Shaan
-  </footer>
-    <script>
-    const ADMIN_USER = 'Shaan';
-    const ADMIN_PASS = 'Shaan7474';
-    const STORAGE_KEY = 'kpl_season7_clean_v1';
+  <section id="page-home" class="page-section space-y-6">
+    <div class="glass-card rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div>
+        <h2 class="font-sport text-2xl sm:text-4xl font-bold text-white">Kalinjara Premier League — Season 7</h2>
+        <p class="text-slate-400 text-sm mt-2 max-w-2xl">Har boundary, six, wicket aur result exact date aur time ke saath recorded hai. Koi bhi kabhi bhi live stats dekh sakta hai.</p>
+      </div>
+      <div class="grid grid-cols-4 md:grid-cols-2 gap-3 shrink-0 text-center">
+        <div class="bg-slate-900/90 rounded-xl p-3"><div id="statTotalTeams" class="font-sport text-2xl font-bold">0</div><div class="text-[11px] text-slate-400">Teams</div></div>
+        <div class="bg-slate-900/90 rounded-xl p-3"><div id="statTotalPlayers" class="font-sport text-2xl font-bold text-amber-400">0</div><div class="text-[11px] text-slate-400">Players</div></div>
+        <div class="bg-slate-900/90 rounded-xl p-3"><div id="statTotalSixes" class="font-sport text-2xl font-bold text-emerald-400">0</div><div class="text-[11px] text-slate-400">Sixes</div></div>
+        <div class="bg-slate-900/90 rounded-xl p-3"><div id="statTotalRuns" class="font-sport text-2xl font-bold text-sky-400">0</div><div class="text-[11px] text-slate-400">Runs</div></div>
+      </div>
+    </div>
+    <div class="grid md:grid-cols-3 gap-4">
+      <div class="glass-card rounded-2xl p-5 border-t-4 border-t-orange-500"><div class="text-xs font-bold text-orange-400 mb-3">Orange Cap • Most runs</div><div id="orangeCapCard"></div></div>
+      <div class="glass-card rounded-2xl p-5 border-t-4 border-t-amber-400"><div class="text-xs font-bold text-amber-400 mb-3">Sixes King • Most 6s</div><div id="sixesKingCard"></div></div>
+      <div class="glass-card rounded-2xl p-5 border-t-4 border-t-purple-500"><div class="text-xs font-bold text-purple-400 mb-3">Purple Cap • Most wickets</div><div id="purpleCapCard"></div></div>
+    </div>
+    <div class="glass-card rounded-2xl p-5">
+      <div class="flex justify-between mb-4"><h3 class="font-sport text-lg font-bold">Latest updates</h3><button onclick="switchPage('audit')" class="text-xs text-amber-400 hover:underline">Poora log dekhein</button></div>
+      <div id="homeRecentLogs" class="space-y-2.5 text-sm text-slate-400"></div>
+    </div>
+  </section>
 
-    let state = {
-      teams: [],
-      players: [],
-      matches: [],
-      logs: []
-    };
+  <section id="page-teams" class="page-section hidden space-y-6">
+    <h2 class="font-sport text-2xl font-bold">Season 7 Points Table & Squads</h2>
+    <div class="glass-card rounded-2xl overflow-x-auto">
+      <table class="w-full text-left text-sm"><thead><tr class="bg-slate-900/90 text-[11px] uppercase text-slate-400">
+        <th>Pos</th><th>Team</th><th class="text-center">M</th><th class="text-center">W</th><th class="text-center">L</th><th class="text-center">NRR</th><th class="text-center">PTS</th><th class="admin-col hidden text-right">Actions</th>
+      </tr></thead><tbody id="pointsTableBody" class="divide-y divide-white/5"></tbody></table>
+    </div>
+    <div id="teamsGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+  </section>
 
-    let isAdmin = sessionStorage.getItem('kpl_admin_logged') === 'true';
+  <section id="page-players" class="page-section hidden space-y-6">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <h2 class="font-sport text-2xl font-bold">Players Stats & Sixes Leaderboard</h2>
+      <div class="flex flex-wrap gap-2">
+        <input id="playerSearch" oninput="renderAll()" placeholder="Player dhoondein..." class="inp !w-auto">
+        <select id="teamFilter" onchange="renderAll()" class="inp !w-auto"><option value="ALL">All Teams</option></select>
+        <select id="sortPlayers" onchange="renderAll()" class="inp !w-auto"><option value="runs">Sort: Runs</option><option value="sixes">Sort: Sixes</option><option value="wickets">Sort: Wickets</option></select>
+      </div>
+    </div>
+    <div class="glass-card rounded-2xl overflow-x-auto">
+      <table class="w-full text-left text-sm"><thead><tr class="bg-slate-900/90 text-[11px] uppercase text-slate-400">
+        <th>#</th><th>Player</th><th>Team</th><th class="text-center">Runs</th><th class="text-center">Balls</th><th class="text-center">4s</th><th class="text-center text-amber-400">6s</th><th class="text-center">SR</th><th class="text-center text-purple-400">Wkts</th><th class="text-right">Last updated</th><th class="admin-col hidden text-right">Actions</th>
+      </tr></thead><tbody id="playersTableBody" class="divide-y divide-white/5"></tbody></table>
+    </div>
+  </section>
 
-    function loadState() {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        try {
-          state = JSON.parse(saved);
-        } catch (e) {
-          console.error('Error loading saved state', e);
-        }
-      }
+  <section id="page-matches" class="page-section hidden space-y-6">
+    <h2 class="font-sport text-2xl font-bold">Season 7 Match Results</h2>
+    <div id="matchesList" class="grid md:grid-cols-2 gap-4"></div>
+  </section>
+
+  <section id="page-audit" class="page-section hidden space-y-6">
+    <div class="glass-card rounded-2xl p-5 border-l-4 border-l-emerald-500">
+      <h2 class="font-sport text-2xl font-bold">Verified Timestamp Log</h2>
+      <p class="text-sm text-slate-400 mt-1">Sirf admin hi data upload ya edit kar sakta hai. Har upload ka exact date aur time yahan record hota hai.</p>
+    </div>
+    <div id="auditLogList" class="space-y-3"></div>
+  </section>
+
+  <section id="page-admin" class="page-section hidden space-y-6">
+    <div class="glass-card rounded-2xl p-5 flex flex-wrap justify-between items-center gap-4 border border-emerald-500/30">
+      <div><h2 class="font-sport text-2xl font-bold">KPL Season 7 Data Manager</h2><p class="text-xs text-slate-400">Har save par Indian date & time apne aap record hoga.</p></div>
+      <button onclick="resetAllData()" class="px-4 py-2 rounded-xl bg-rose-500/15 text-rose-400 border border-rose-500/30 text-xs font-semibold">Clear All Data</button>
+    </div>
+    <div class="grid lg:grid-cols-3 gap-6">
+      <form onsubmit="saveTeam(event)" class="glass-card rounded-2xl p-5 space-y-3">
+        <div class="flex justify-between"><h3 id="teamFormTitle" class="font-sport text-lg font-bold text-amber-400">1. Add New Team</h3><button type="button" id="cancelTeamEditBtn" onclick="resetTeamForm()" class="hidden text-xs text-slate-400">Cancel</button></div>
+        <input type="hidden" id="editTeamId">
+        <div><label class="lbl">Team name *</label><input id="teamName" required class="inp" placeholder="Kalinjara Kings"></div>
+        <div class="grid grid-cols-2 gap-2"><div><label class="lbl">Short code *</label><input id="teamCode" required maxlength="4" class="inp uppercase" placeholder="KLG"></div><div><label class="lbl">Captain *</label><input id="teamCaptain" required class="inp"></div></div>
+        <div class="grid grid-cols-4 gap-2">
+          <div><label class="lbl">Played</label><input type="number" id="teamPlayed" value="0" min="0" class="inp"></div>
+          <div><label class="lbl">Won</label><input type="number" id="teamWon" value="0" min="0" class="inp"></div>
+          <div><label class="lbl">Lost</label><input type="number" id="teamLost" value="0" min="0" class="inp"></div>
+          <div><label class="lbl">NRR</label><input id="teamNrr" value="+0.000" class="inp"></div>
+        </div>
+        <button id="teamSubmitBtn" class="w-full py-2.5 rounded-xl gold-gradient text-slate-950 font-bold text-sm">Save team</button>
+      </form>
+
+      <form onsubmit="savePlayer(event)" class="glass-card rounded-2xl p-5 space-y-3">
+        <div class="flex justify-between"><h3 id="playerFormTitle" class="font-sport text-lg font-bold text-emerald-400">2. Add / Update Player</h3><button type="button" id="cancelPlayerEditBtn" onclick="resetPlayerForm()" class="hidden text-xs text-slate-400">Cancel</button></div>
+        <input type="hidden" id="editPlayerId">
+        <div><label class="lbl">Player name *</label><input id="playerName" required class="inp"></div>
+        <div class="grid grid-cols-2 gap-2">
+          <div><label class="lbl">Team *</label><select id="playerTeam" required class="inp"></select></div>
+          <div><label class="lbl">Role</label><select id="playerRole" class="inp"><option>All-Rounder</option><option>Batsman</option><option>Bowler</option><option>WK-Batsman</option></select></div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div><label class="lbl">Runs</label><input type="number" id="playerRuns" value="0" min="0" class="inp"></div>
+          <div><label class="lbl">Balls</label><input type="number" id="playerBalls" value="0" min="0" class="inp"></div>
+          <div><label class="lbl">4s</label><input type="number" id="playerFours" value="0" min="0" class="inp"></div>
+          <div><label class="lbl">6s</label><input type="number" id="playerSixes" value="0" min="0" class="inp"></div>
+          <div><label class="lbl">Wickets</label><input type="number" id="playerWickets" value="0" min="0" class="inp"></div>
+          <div><label class="lbl">Matches</label><input type="number" id="playerMatches" value="0" min="0" class="inp"></div>
+        </div>
+        <p class="text-[11px] text-slate-500">Naye player ke stats 0 rakhein — Live Score se har ball par apne aap judenge.</p>
+        <button id="playerSubmitBtn" class="w-full py-2.5 rounded-xl emerald-gradient text-slate-950 font-bold text-sm">Save player</button>
+      </form>
+
+      <form onsubmit="saveMatch(event)" class="glass-card rounded-2xl p-5 space-y-3">
+        <h3 class="font-sport text-lg font-bold text-sky-400">3. Manual Match Result</h3>
+        <div class="grid grid-cols-2 gap-2">
+          <div><label class="lbl">Match title *</label><input id="matchNumber" required class="inp" placeholder="Match #1"></div>
+          <div><label class="lbl">Status</label><select id="matchStatus" class="inp"><option value="COMPLETED">Completed</option><option value="UPCOMING">Upcoming</option></select></div>
+          <div><label class="lbl">Team A *</label><select id="matchTeamA" required class="inp"></select></div>
+          <div><label class="lbl">Team A score</label><input id="matchScoreA" class="inp" placeholder="112/4 (10 ov)"></div>
+          <div><label class="lbl">Team B *</label><select id="matchTeamB" required class="inp"></select></div>
+          <div><label class="lbl">Team B score</label><input id="matchScoreB" class="inp"></div>
+        </div>
+        <div><label class="lbl">Result *</label><input id="matchSummary" required class="inp" placeholder="Kalinjara Kings won by 4 runs"></div>
+        <button class="w-full py-2.5 rounded-xl bg-sky-500 text-slate-950 font-bold text-sm">Publish result</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<div id="loginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4">
+  <form onsubmit="submitLogin(event)" class="glass-card rounded-2xl max-w-sm w-full p-6 space-y-4 border border-amber-500/30">
+    <div class="flex justify-between"><h3 class="font-sport text-xl font-bold">Admin Login</h3><button type="button" onclick="closeLoginModal()" class="text-slate-400">✕</button></div>
+    <div><label class="lbl">Email / Username</label><input id="loginUser" required class="inp"></div>
+    <div><label class="lbl">Password</label><input id="loginPass" type="password" required class="inp"></div>
+    <p id="loginError" class="hidden text-xs text-rose-400">Galat email/username ya password.</p>
+    <button class="w-full py-2.5 rounded-xl gold-gradient text-slate-950 font-bold text-sm">Login</button>
+  </form>
+</div>
+<div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm shadow-2xl"></div>
+<footer class="border-t border-white/10 py-5 text-center text-xs text-slate-500">Kalinjara Premier League (KPL) • Season 7 Official Digital Scoreboard</footer>
+
+<script>
+// ================= FIREBASE SETTINGS =================
+// Firebase console se apna config yahan paste karein. null rahega to data sirf isi phone/browser me rahega.
+const FIREBASE_CONFIG = null;
+/* Example:
+const FIREBASE_CONFIG = {
+  apiKey: "....", authDomain: "kpl-xxxx.firebaseapp.com", projectId: "kpl-xxxx",
+  storageBucket: "kpl-xxxx.appspot.com", messagingSenderId: "....", appId: "...."
+};
+*/
+const ADMIN_NAME = 'Shaan';
+const LOCAL_USER = 'Shaan', LOCAL_PASS = 'Shaan7474'; // sirf bina-Firebase local mode ke liye
+const STORAGE_KEY = 'kpl_season7_clean_v1';
+
+let state = { teams: [], players: [], matches: [], logs: [], live: null };
+let db = null, auth = null, docRef = null;
+let isAdmin = false;
+
+function loadState() {
+  try { const s = localStorage.getItem(STORAGE_KEY); if (s) state = JSON.parse(s); } catch (e) {}
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  if (docRef && isAdmin) docRef.set({ json: JSON.stringify(state), at: Date.now() })
+    .catch(e => showToast('Online save fail: ' + e.message));
+}
+function getExactTimestamp() {
+  return new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+}
+function addAuditLog(action, details) {
+  const stamp = getExactTimestamp();
+  state.logs.unshift({ id: 'LOG-' + Date.now(), action, details, by: ADMIN_NAME, timestamp: stamp });
+  if (state.logs.length > 500) state.logs.length = 500;
+  return stamp;
+}
+function showToast(msg) {
+  const t = document.getElementById('toast'); t.textContent = msg; t.classList.remove('hidden');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.add('hidden'), 3200);
+}
+const $ = id => document.getElementById(id);
+const num = id => parseInt($(id).value) || 0;
+
+function switchPage(page) {
+  if (page === 'admin' && !isAdmin) return openLoginModal();
+  document.querySelectorAll('.page-section').forEach(el => el.classList.add('hidden'));
+  $('page-' + page).classList.remove('hidden');
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('bg-amber-500', '!text-slate-950'));
+  if (page !== 'admin') $('nav-' + page)?.classList.add('bg-amber-500', '!text-slate-950');
+}
+
+// ---------- Login ----------
+function openLoginModal() { $('loginModal').classList.replace('hidden', 'flex'); $('loginError').classList.add('hidden'); }
+function closeLoginModal() { $('loginModal').classList.replace('flex', 'hidden'); }
+async function handleAuthClick() {
+  if (!isAdmin) return openLoginModal();
+  if (auth) await auth.signOut();
+  isAdmin = false; sessionStorage.removeItem('kpl_admin_logged');
+  renderAll(); switchPage('home'); showToast('Logout ho gaya.');
+}
+async function submitLogin(e) {
+  e.preventDefault();
+  const u = $('loginUser').value.trim(), p = $('loginPass').value;
+  try {
+    if (auth) await auth.signInWithEmailAndPassword(u, p);
+    else if (u !== LOCAL_USER || p !== LOCAL_PASS) throw new Error();
+    isAdmin = true;
+    if (!auth) sessionStorage.setItem('kpl_admin_logged', 'true');
+    $('loginUser').value = $('loginPass').value = '';
+    closeLoginModal(); renderAll(); switchPage('admin'); showToast('Admin panel unlocked!');
+  } catch (err) { $('loginError').classList.remove('hidden'); }
+}
+
+// ---------- Teams ----------
+function saveTeam(e) {
+  e.preventDefault(); if (!isAdmin) return;
+  const id = $('editTeamId').value;
+  const t = { name: $('teamName').value.trim(), code: $('teamCode').value.trim().toUpperCase(), captain: $('teamCaptain').value.trim(),
+    played: num('teamPlayed'), won: num('teamWon'), lost: num('teamLost'), nrr: $('teamNrr').value.trim() || '+0.000' };
+  t.points = t.won * 2;
+  if (id) {
+    Object.assign(state.teams.find(x => x.id === id), t);
+    addAuditLog('TEAM UPDATED', `${t.name} (${t.code}) — Pts ${t.points}, W ${t.won}, L ${t.lost}, NRR ${t.nrr}`);
+  } else {
+    state.teams.push({ id: 'T-' + Date.now(), ...t });
+    addAuditLog('TEAM ADDED', `${t.name} (${t.code}) • Captain: ${t.captain}`);
+  }
+  resetTeamForm(); saveState(); renderAll(); showToast('Team saved!');
+}
+function editTeam(id) {
+  const t = state.teams.find(x => x.id === id); if (!t) return;
+  $('editTeamId').value = t.id; $('teamName').value = t.name; $('teamCode').value = t.code; $('teamCaptain').value = t.captain;
+  $('teamPlayed').value = t.played; $('teamWon').value = t.won; $('teamLost').value = t.lost; $('teamNrr').value = t.nrr;
+  $('teamFormTitle').textContent = 'Edit Team: ' + t.code; $('cancelTeamEditBtn').classList.remove('hidden');
+  switchPage('admin');
+}
+function deleteTeam(id) {
+  const t = state.teams.find(x => x.id === id);
+  if (!isAdmin || !t || !confirm(`Team "${t.name}" delete karein?`)) return;
+  state.teams = state.teams.filter(x => x.id !== id);
+  addAuditLog('TEAM REMOVED', `${t.name} (${t.code})`); saveState(); renderAll();
+}
+function resetTeamForm() {
+  ['editTeamId', 'teamName', 'teamCode', 'teamCaptain'].forEach(i => $(i).value = '');
+  ['teamPlayed', 'teamWon', 'teamLost'].forEach(i => $(i).value = 0); $('teamNrr').value = '+0.000';
+  $('teamFormTitle').textContent = '1. Add New Team'; $('cancelTeamEditBtn').classList.add('hidden');
+}
+
+// ---------- Players ----------
+const PF = ['Runs', 'Balls', 'Fours', 'Sixes', 'Wickets', 'Matches'];
+function savePlayer(e) {
+  e.preventDefault(); if (!isAdmin) return;
+  const id = $('editPlayerId').value, teamId = $('playerTeam').value;
+  if (!teamId) return alert('Pehle team add/select karein!');
+  const p = { name: $('playerName').value.trim(), teamId, role: $('playerRole').value };
+  PF.forEach(f => p[f.toLowerCase()] = num('player' + f));
+  const code = state.teams.find(t => t.id === teamId)?.code || 'N/A';
+  p.updatedAt = addAuditLog(id ? 'PLAYER STATS UPDATED' : 'PLAYER ADDED', `${p.name} (${code}) — Runs ${p.runs} (${p.balls}b), 4s ${p.fours}, 6s ${p.sixes}, Wkts ${p.wickets}`);
+  if (id) Object.assign(state.players.find(x => x.id === id), p);
+  else state.players.push({ id: 'P-' + Date.now(), ...p });
+  resetPlayerForm(); saveState(); renderAll(); showToast('Player saved!');
+}
+function editPlayer(id) {
+  const p = state.players.find(x => x.id === id); if (!p) return;
+  $('editPlayerId').value = p.id; $('playerName').value = p.name; $('playerTeam').value = p.teamId; $('playerRole').value = p.role;
+  PF.forEach(f => $('player' + f).value = p[f.toLowerCase()]);
+  $('playerFormTitle').textContent = 'Update: ' + p.name; $('cancelPlayerEditBtn').classList.remove('hidden');
+  switchPage('admin');
+}
+function deletePlayer(id) {
+  const p = state.players.find(x => x.id === id);
+  if (!isAdmin || !p || !confirm(`Player "${p.name}" delete karein?`)) return;
+  state.players = state.players.filter(x => x.id !== id);
+  addAuditLog('PLAYER REMOVED', p.name); saveState(); renderAll();
+}
+function resetPlayerForm() {
+  $('editPlayerId').value = ''; $('playerName').value = '';
+  PF.forEach(f => $('player' + f).value = 0);
+  $('playerFormTitle').textContent = '2. Add / Update Player'; $('cancelPlayerEditBtn').classList.add('hidden');
+}
+
+// ---------- Manual matches ----------
+function saveMatch(e) {
+  e.preventDefault(); if (!isAdmin) return;
+  const a = state.teams.find(t => t.id === $('matchTeamA').value), b = state.teams.find(t => t.id === $('matchTeamB').value);
+  if (!a || !b || a === b) return alert('Do alag-alag teams select karein!');
+  const m = { id: 'M-' + Date.now(), title: $('matchNumber').value.trim(), status: $('matchStatus').value,
+    teamAName: a.name, teamACode: a.code, teamBName: b.name, teamBCode: b.code,
+    scoreA: $('matchScoreA').value.trim() || '-', scoreB: $('matchScoreB').value.trim() || '-', summary: $('matchSummary').value.trim() };
+  m.uploadedAt = addAuditLog('MATCH RESULT UPLOADED', `${m.title}: ${a.code} (${m.scoreA}) vs ${b.code} (${m.scoreB}) — ${m.summary}`);
+  state.matches.unshift(m);
+  ['matchNumber', 'matchScoreA', 'matchScoreB', 'matchSummary'].forEach(i => $(i).value = '');
+  saveState(); renderAll(); showToast('Result publish ho gaya!');
+}
+function deleteMatch(id) {
+  const m = state.matches.find(x => x.id === id);
+  if (!isAdmin || !m || !confirm(`${m.title} delete karein?`)) return;
+  state.matches = state.matches.filter(x => x.id !== id);
+  addAuditLog('MATCH REMOVED', m.title); saveState(); renderAll();
+}
+function resetAllData() {
+  if (!isAdmin || !confirm('Kya aap sach me saara data clear karna chahte hain?')) return;
+  state = { teams: [], players: [], matches: [], logs: [], live: null };
+  saveState(); renderAll(); showToast('Saara data clear.');
+}
+
+// ---------- Render ----------
+function renderAll() {
+  $('adminBadge').classList.toggle('hidden', !isAdmin); $('adminBadge').classList.toggle('flex', isAdmin);
+  $('authBtnText').textContent = isAdmin ? 'Logout' : 'Admin Login';
+  $('nav-admin').classList.toggle('hidden', !isAdmin);
+  document.querySelectorAll('.admin-col').forEach(c => c.classList.toggle('hidden', !isAdmin));
+
+  const P = state.players, sum = k => P.reduce((s, p) => s + (p[k] || 0), 0);
+  $('statTotalTeams').textContent = state.teams.length; $('statTotalPlayers').textContent = P.length;
+  $('statTotalSixes').textContent = sum('sixes'); $('statTotalRuns').textContent = sum('runs');
+  $('logCountBadge').textContent = state.logs.length;
+  const code = tid => state.teams.find(t => t.id === tid)?.code || 'N/A';
+
+  // selects (selection bachake)
+  const keep = ['teamFilter', 'playerTeam', 'matchTeamA', 'matchTeamB'].map(i => [i, $(i).value]);
+  const to = state.teams.map(t => `<option value="${t.id}">${t.name} (${t.code})</option>`).join('');
+  $('teamFilter').innerHTML = '<option value="ALL">All Teams</option>' + to;
+  ['playerTeam', 'matchTeamA', 'matchTeamB'].forEach(i => $(i).innerHTML = `<option value="">${state.teams.length ? '-- Select --' : '-- Pehle team add karein --'}</option>` + to);
+  keep.forEach(([i, v]) => { if ([...$(i).options].some(o => o.value === v)) $(i).value = v; });
+
+  // caps
+  const cap = (k, color, label) => {
+    const top = [...P].sort((a, b) => b[k] - a[k])[0];
+    return top && top[k] > 0 ? `<div class="font-sport text-2xl font-bold">${top.name}</div><div class="text-xs text-slate-400">${code(top.teamId)} • ${top.matches} matches</div>
+      <div class="mt-3 text-3xl font-sport font-bold ${color}">${top[k]} <span class="text-xs font-normal text-slate-400">${label}</span></div>` : '<span class="text-sm text-slate-400">Abhi koi data nahi.</span>';
+  };
+  $('orangeCapCard').innerHTML = cap('runs', 'text-orange-400', 'Runs');
+  $('sixesKingCard').innerHTML = cap('sixes', 'text-amber-400', 'Sixes');
+  $('purpleCapCard').innerHTML = cap('wickets', 'text-purple-400', 'Wickets');
+
+  // points table + squads
+  const teams = [...state.teams].sort((a, b) => b.points - a.points || parseFloat(b.nrr) - parseFloat(a.nrr));
+  $('pointsTableBody').innerHTML = teams.length ? teams.map((t, i) => `<tr>
+      <td class="py-3 px-3 font-sport font-bold text-amber-400">#${i + 1}</td>
+      <td class="py-3 px-3"><div class="font-bold">${t.name} <span class="text-xs text-slate-400">(${t.code})</span></div><div class="text-[11px] text-slate-400">Capt: ${t.captain}</div></td>
+      <td class="text-center">${t.played}</td><td class="text-center text-emerald-400">${t.won}</td><td class="text-center text-rose-400">${t.lost}</td>
+      <td class="text-center font-mono text-xs">${t.nrr}</td><td class="text-center font-sport font-bold text-lg">${t.points}</td>
+      <td class="text-right px-3 admin-col ${isAdmin ? '' : 'hidden'} space-x-2"><button onclick="editTeam('${t.id}')" class="text-xs text-amber-400">Edit</button><button onclick="deleteTeam('${t.id}')" class="text-xs text-rose-400">Del</button></td></tr>`).join('')
+    : '<tr><td colspan="8" class="py-8 text-center text-slate-400">Koi team add nahi ki gayi hai.</td></tr>';
+  $('teamsGrid').innerHTML = teams.map(t => {
+    const sq = P.filter(p => p.teamId === t.id);
+    return `<div class="glass-card rounded-2xl p-5 space-y-3"><div class="flex justify-between border-b border-white/10 pb-3">
+      <div><h4 class="font-sport text-lg font-bold">${t.name}</h4><p class="text-xs text-slate-400">Captain: ${t.captain}</p></div>
+      <div class="font-sport text-2xl font-bold text-emerald-400">${t.points} PTS</div></div>
+      ${sq.map(p => `<div class="flex justify-between text-xs bg-slate-900/70 px-3 py-2 rounded-lg"><span>${p.name} <span class="text-slate-500">(${p.role})</span></span><span class="text-amber-400 font-semibold">${p.runs}R • ${p.sixes}x6 • ${p.wickets}W</span></div>`).join('') || '<p class="text-xs text-slate-500">Abhi koi player nahi.</p>'}</div>`;
+  }).join('');
+
+  // players table
+  const q = $('playerSearch').value.toLowerCase(), f = $('teamFilter').value, sb = $('sortPlayers').value;
+  const list = P.filter(p => p.name.toLowerCase().includes(q) && (f === 'ALL' || p.teamId === f)).sort((a, b) => (b[sb] || 0) - (a[sb] || 0));
+  $('playersTableBody').innerHTML = list.length ? list.map((p, i) => `<tr>
+      <td class="py-3 px-3 text-slate-400">${i + 1}</td><td class="py-3 px-3"><div class="font-bold">${p.name}</div><div class="text-[11px] text-slate-400">${p.role} • ${p.matches}M</div></td>
+      <td class="px-3 text-xs font-semibold">${code(p.teamId)}</td><td class="text-center font-bold">${p.runs}</td><td class="text-center text-slate-400">${p.balls}</td>
+      <td class="text-center">${p.fours}</td><td class="text-center font-bold text-amber-400">${p.sixes}</td>
+      <td class="text-center text-xs">${p.balls ? (p.runs * 100 / p.balls).toFixed(1) : '0.0'}</td><td class="text-center font-bold text-purple-400">${p.wickets}</td>
+      <td class="text-right px-3 text-[11px] text-emerald-400">${p.updatedAt || '-'}</td>
+      <td class="text-right px-3 admin-col ${isAdmin ? '' : 'hidden'} space-x-2"><button onclick="editPlayer('${p.id}')" class="text-xs text-amber-400">Edit</button><button onclick="deletePlayer('${p.id}')" class="text-xs text-rose-400">Del</button></td></tr>`).join('')
+    : '<tr><td colspan="11" class="py-8 text-center text-slate-400">Koi player record nahi mila.</td></tr>';
+
+  // matches
+  $('matchesList').innerHTML = state.matches.length ? state.matches.map(m => `<div class="glass-card rounded-2xl p-5 space-y-3">
+      <div class="flex justify-between"><span class="font-sport font-bold text-amber-400">${m.title}</span>
+      <span class="flex gap-2"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-400">${m.status}</span>${isAdmin ? `<button onclick="deleteMatch('${m.id}')" class="text-xs text-rose-400">Del</button>` : ''}</span></div>
+      <div class="flex justify-between bg-slate-900/80 px-3 py-2 rounded-xl"><span class="font-bold">${m.teamAName}</span><span class="font-sport font-bold text-amber-400">${m.scoreA}</span></div>
+      <div class="flex justify-between bg-slate-900/80 px-3 py-2 rounded-xl"><span class="font-bold">${m.teamBName}</span><span class="font-sport font-bold text-amber-400">${m.scoreB}</span></div>
+      <div class="flex flex-wrap justify-between gap-1 text-xs pt-2 border-t border-white/10"><span class="text-emerald-400 font-semibold">${m.summary}</span><span class="text-slate-500">${m.uploadedAt}</span></div></div>`).join('')
+    : '<div class="glass-card rounded-2xl p-8 text-center text-slate-400 col-span-full">Abhi tak koi match result nahi.</div>';
+
+  // logs
+  const logCard = l => `<div class="glass-card rounded-xl p-4 flex flex-col sm:flex-row justify-between gap-2 border-l-2 border-l-emerald-500">
+      <div><span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">${l.action}</span><p class="text-sm mt-1">${l.details}</p></div>
+      <div class="sm:text-right shrink-0"><div class="text-xs font-mono text-amber-400">${l.timestamp}</div><div class="text-[11px] text-slate-500">By ${l.by}</div></div></div>`;
+  $('auditLogList').innerHTML = state.logs.map(logCard).join('') || '<div class="glass-card rounded-2xl p-8 text-center text-slate-400">Koi log nahi.</div>';
+  $('homeRecentLogs').innerHTML = state.logs.slice(0, 4).map(logCard).join('') || 'Abhi tak koi record upload nahi hua hai.';
+}
+
+// ---------- Start ----------
+loadState();
+if (!state.live) state.live = null;
+if (FIREBASE_CONFIG && window.firebase) {
+  firebase.initializeApp(FIREBASE_CONFIG);
+  db = firebase.firestore(); auth = firebase.auth();
+  docRef = db.collection('kpl').doc('season7');
+  // Sabke phone par real-time update
+  docRef.onSnapshot(s => { if (s.exists) { state = JSON.parse(s.data().json); localStorage.setItem(STORAGE_KEY, s.data().json); renderAll(); } });
+  auth.onAuthStateChanged(u => { isAdmin = !!u; renderAll(); });
+} else {
+  isAdmin = sessionStorage.getItem('kpl_admin_logged') === 'true';
+}
+switchPage('home');
+renderAll();
+</script>
+<script>
+// ---------- Live tab + section auto add ----------
+(function () {
+  const nav = document.getElementById('nav-home').parentElement;
+  const b = document.createElement('button');
+  b.id = 'nav-live';
+  b.className = 'nav-tab px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition text-slate-300 hover:bg-white/5';
+  b.innerHTML = '<span class="text-rose-400">●</span> Live Score';
+  b.onclick = () => switchPage('live');
+  nav.insertBefore(b, nav.children[1]);
+  const s = document.createElement('section');
+  s.id = 'page-live';
+  s.className = 'page-section hidden space-y-5';
+  s.innerHTML = '<div id="liveAdmin"></div><div id="liveView" class="space-y-5"></div>';
+  document.querySelector('main').appendChild(s);
+})();
+
+// ---------- Helpers ----------
+let pendExtra = null;
+const gv = id => document.getElementById(id)?.value;
+const P = id => state.players.find(p => p.id === id);
+const T = id => state.teams.find(t => t.id === id);
+const nm = id => P(id)?.name || '—';
+const oc = n => Math.floor(n / 6) + '.' + (n % 6);
+const isLegal = b => b.x !== 'wd' && b.x !== 'nb';
+const squad = tid => state.players.filter(p => p.teamId === tid).length;
+
+function dis(b) {
+  const w = b.w, B = nm(b.bw), F = nm(w.f);
+  return { bowled: `b ${B}`, caught: `c ${F} b ${B}`, lbw: `lbw b ${B}`, runout: `run out (${F})`,
+           stumped: `st ${F} b ${B}`, hitwicket: `hit wicket b ${B}` }[w.type];
+}
+
+// Poori innings ka scorecard balls se calculate
+function calc(inn) {
+  const r = { runs: 0, wk: 0, legal: 0, ext: 0, bat: {}, bowl: {}, fow: [], order: [] };
+  inn.balls.forEach(b => {
+    const tot = b.r + (isLegal(b) ? 0 : 1);
+    r.runs += tot;
+    if (b.x) r.ext += b.x === 'nb' ? 1 : (b.x === 'wd' ? tot : b.r);
+    if (isLegal(b)) r.legal++;
+    [b.s, b.ns].forEach(id => { if (!r.bat[id]) { r.bat[id] = { r: 0, b: 0, f: 0, x: 0, out: null }; r.order.push(id); } });
+    const bt = r.bat[b.s];
+    if (b.x !== 'wd') bt.b++;
+    if (!b.x || b.x === 'nb') { bt.r += b.r; if (b.r === 4) bt.f++; if (b.r === 6) bt.x++; }
+    if (!r.bowl[b.bw]) r.bowl[b.bw] = { b: 0, r: 0, w: 0 };
+    const bo = r.bowl[b.bw];
+    if (isLegal(b)) bo.b++;
+    if (b.x !== 'b' && b.x !== 'lb') bo.r += tot;
+    if (b.w) {
+      r.wk++;
+      if (b.w.type !== 'runout') bo.w++;
+      r.bat[b.w.out].out = dis(b);
+      r.fow.push(`${r.runs}-${r.wk} (${nm(b.w.out)}, ${oc(r.legal)})`);
     }
+  });
+  return r;
+}
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
+// Player career stats (Players tab) bhi automatic update
+function career(b, sg) {
+  const bt = P(b.s), bo = P(b.bw);
+  if (bt) {
+    if (b.x !== 'wd') bt.balls += sg;
+    if (!b.x || b.x === 'nb') { bt.runs += sg * b.r; if (b.r === 4) bt.fours += sg; if (b.r === 6) bt.sixes += sg; }
+    bt.updatedAt = b.t;
+  }
+  if (bo && b.w && b.w.type !== 'runout') bo.wickets += sg;
+}
 
-    function getExactTimestamp() {
-      const now = new Date();
-      return now.toLocaleString('en-IN', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hour12: true
-      });
-    }
+// ---------- Admin actions ----------
+function lStart() {
+  const a = gv('lBat'), b = gv('lBowl'), overs = parseInt(gv('lOvers')) || 10, title = gv('lTitle') || 'Live Match';
+  if (!a || !b || a === b) return alert('Do alag-alag teams select karein!');
+  state.live = { title, overs, inn: [{ bat: a, bowl: b, balls: [] }], cur: 0, s: null, ns: null, bw: null, done: false };
+  addAuditLog('LIVE MATCH STARTED', `${title}: ${T(a).code} vs ${T(b).code} (${overs} ov)`);
+  saveState(); renderAll();
+}
 
-    function addAuditLog(actionType, details) {
-      const stamp = getExactTimestamp();
-      state.logs.unshift({
-        id: 'LOG-' + Date.now(),
-        action: actionType,
-        details: details,
-        by: ADMIN_USER,
-        timestamp: stamp
-      });
-      return stamp;
-    }
+function lSet(k, v) { state.live[k] = v || null; saveState(); renderAll(); }
+function lX(x) { pendExtra = pendExtra === x ? null : x; renderLive(); }
 
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.remove('hidden');
-      setTimeout(() => t.classList.add('hidden'), 3200);
-    }
+function lBall(runs, wicket) {
+  const L = state.live;
+  if (!isAdmin || !L || L.done) return;
+  if (!L.s || !L.ns || !L.bw) return alert('Pehle Striker, Non-striker aur Bowler select karein!');
+  if (L.s === L.ns) return alert('Striker aur Non-striker alag hone chahiye!');
+  const inn = L.inn[L.cur];
+  const b = { s: L.s, ns: L.ns, bw: L.bw, r: runs, x: pendExtra, w: wicket || null,
+              t: getExactTimestamp(), prev: { s: L.s, ns: L.ns, bw: L.bw } };
+  inn.balls.push(b);
+  career(b, 1);
+  if (runs % 2 === 1) [L.s, L.ns] = [L.ns, L.s];
+  const c = calc(inn);
+  if (b.w) {
+    if (L.s === b.w.out) L.s = null; else L.ns = null;
+    addAuditLog('WICKET', `${nm(b.w.out)} ${dis(b)} — ${T(inn.bat).code} ${c.runs}/${c.wk} (${oc(c.legal)})`);
+  }
+  if (isLegal(b) && c.legal % 6 === 0) { [L.s, L.ns] = [L.ns, L.s]; L.bw = null; showToast('Over complete! Naya bowler select karein.'); }
+  if (c.legal >= L.overs * 6) showToast('Overs khatam! "End Innings" dabayein.');
+  if (L.cur === 1 && c.runs > calc(L.inn[0]).runs) showToast('Target chase ho gaya! "Finish Match" dabayein.');
+  pendExtra = null;
+  saveState(); renderAll();
+}
 
-    function switchPage(page) {
-      if (page === 'admin' && !isAdmin) {
-        openLoginModal();
-        return;
-      }
-      document.querySelectorAll('.page-section').forEach(el => el.classList.add('hidden'));
-      document.getElementById('page-' + page).classList.remove('hidden');
+function lWkt() {
+  const L = state.live, type = gv('wType');
+  const out = gv('wOut') === 'ns' ? L.ns : L.s;
+  if ((type === 'caught' || type === 'runout' || type === 'stumped') && !gv('wF')) return alert('Fielder select karein!');
+  lBall(type === 'runout' ? (parseInt(gv('wRuns')) || 0) : 0, { type, out, f: gv('wF') });
+}
 
-      document.querySelectorAll('.nav-tab').forEach(btn => {
-        btn.classList.remove('bg-amber-500', 'text-slate-950');
-        btn.classList.add('text-slate-300');
-      });
-      const activeBtn = document.getElementById('nav-' + page);
-      if (activeBtn && page !== 'admin') {
-        activeBtn.classList.add('bg-amber-500', 'text-slate-950');
-        activeBtn.classList.remove('text-slate-300');
-      }
-    }
+function lUndo() {
+  const L = state.live; if (!L) return;
+  const b = L.inn[L.cur].balls.pop(); if (!b) return;
+  career(b, -1);
+  Object.assign(L, b.prev);
+  addAuditLog('BALL UNDONE', `${nm(b.bw)} to ${nm(b.s)} — ball hataya gaya`);
+  saveState(); renderAll();
+}
 
-    function handleAuthClick() {
-      if (isAdmin) {
-        isAdmin = false;
-        sessionStorage.removeItem('kpl_admin_logged');
-        updateAuthUI();
-        switchPage('home');
-        showToast('Logged out from Admin mode.');
-      } else {
-        openLoginModal();
-      }
-    }
+function lEndInn() {
+  const L = state.live;
+  if (!confirm(L.cur === 0 ? 'Pehli innings khatam karein?' : 'Match finish karke result publish karein?')) return;
+  if (L.cur === 0) {
+    const i = L.inn[0];
+    L.inn.push({ bat: i.bowl, bowl: i.bat, balls: [] });
+    L.cur = 1; L.s = L.ns = L.bw = null;
+    addAuditLog('INNINGS BREAK', `${T(i.bat).code} ${calc(i).runs}/${calc(i).wk} — Target: ${calc(i).runs + 1}`);
+  } else {
+    const [a, b] = L.inn.map(calc), A = T(L.inn[0].bat), B = T(L.inn[0].bowl);
+    const sc = c => `${c.runs}/${c.wk} (${oc(c.legal)} ov)`;
+    const summary = b.runs > a.runs ? `${B.name} won by ${Math.max(1, squad(B.id) - 1 - b.wk)} wickets`
+                  : a.runs > b.runs ? `${A.name} won by ${a.runs - b.runs} runs` : 'Match Tied';
+    state.matches.unshift({ id: 'M-' + Date.now(), title: L.title, status: 'COMPLETED',
+      teamAName: A.name, teamACode: A.code, teamBName: B.name, teamBCode: B.code,
+      scoreA: sc(a), scoreB: sc(b), summary,
+      uploadedAt: addAuditLog('MATCH COMPLETED (LIVE)', `${L.title}: ${summary}`) });
+    L.done = true; L.summary = summary;
+    showToast('Result Matches tab me publish ho gaya!');
+  }
+  saveState(); renderAll();
+}
 
-    function openLoginModal() {
-      document.getElementById('loginModal').classList.remove('hidden');
-      document.getElementById('loginModal').classList.add('flex');
-      document.getElementById('loginError').classList.add('hidden');
-    }
+// ---------- Render ----------
+const inp = 'px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-sm text-white';
+function opts(tid, sel, excl = [], first = '-- select --') {
+  return `<option value="">${first}</option>` + state.players.filter(p => p.teamId === tid && !excl.includes(p.id))
+    .map(p => `<option value="${p.id}" ${p.id === sel ? 'selected' : ''}>${p.name}</option>`).join('');
+}
 
-    function closeLoginModal() {
-      document.getElementById('loginModal').classList.add('hidden');
-      document.getElementById('loginModal').classList.remove('flex');
-    }
+function chip(b) {
+  const t = b.w ? 'W' : b.x ? b.x.toUpperCase() + (b.r || '') : b.r;
+  const c = b.w ? 'bg-rose-500 text-white' : b.r === 6 && !b.x ? 'gold-gradient text-slate-950'
+          : b.r === 4 && !b.x ? 'bg-sky-500 text-slate-950' : b.x ? 'bg-slate-700 text-amber-300' : 'bg-slate-800 text-white';
+  return `<span class="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold ${c}">${t}</span>`;
+}
 
-    function submitLogin(e) {
-      e.preventDefault();
-      const u = document.getElementById('loginUser').value.trim();
-      const p = document.getElementById('loginPass').value;
-      if (u === ADMIN_USER && p === ADMIN_PASS) {
-        isAdmin = true;
-        sessionStorage.setItem('kpl_admin_logged', 'true');
-        closeLoginModal();
-        document.getElementById('loginUser').value = '';
-        document.getElementById('loginPass').value = '';
-        updateAuthUI();
-        switchPage('admin');
-        showToast('Welcome Admin Shaan! Control Panel Unlocked.');
-      } else {
-        document.getElementById('loginError').classList.remove('hidden');
-      }
-    }
+function inningsCard(L, i) {
+  const inn = L.inn[i], c = calc(inn), live = i === L.cur && !L.done;
+  const bat = c.order.map(id => {
+    const x = c.bat[id];
+    const st = x.out || (live && (id === L.s || id === L.ns) ? (id === L.s ? 'batting *' : 'batting') : 'not out');
+    return `<tr class="border-t border-white/5"><td class="py-2 px-3"><div class="font-semibold text-white">${nm(id)}</div>
+      <div class="text-[11px] ${x.out ? 'text-rose-400' : 'text-emerald-400'}">${st}</div></td>
+      <td class="text-center font-bold">${x.r}</td><td class="text-center text-slate-400">${x.b}</td>
+      <td class="text-center">${x.f}</td><td class="text-center text-amber-400 font-bold">${x.x}</td>
+      <td class="text-center text-xs">${x.b ? (x.r * 100 / x.b).toFixed(1) : '0.0'}</td></tr>`;
+  }).join('');
+  const bowl = Object.entries(c.bowl).map(([id, x]) => `<tr class="border-t border-white/5">
+      <td class="py-2 px-3 font-semibold text-white">${nm(id)}${live && id === L.bw ? ' <span class="text-rose-400">●</span>' : ''}</td>
+      <td class="text-center">${oc(x.b)}</td><td class="text-center">${x.r}</td>
+      <td class="text-center text-purple-400 font-bold">${x.w}</td><td class="text-center text-xs">${x.b ? (x.r * 6 / x.b).toFixed(2) : '0.00'}</td></tr>`).join('');
+  const th = 'text-[11px] text-slate-400 bg-slate-900/90';
+  return `<div class="glass-card rounded-2xl p-5 space-y-4">
+    <div class="flex justify-between items-center"><h3 class="font-sport text-lg font-bold text-white">${T(inn.bat)?.name} — Innings ${i + 1}</h3>
+      <span class="font-sport text-xl font-bold text-amber-400">${c.runs}/${c.wk} <span class="text-sm text-slate-400">(${oc(c.legal)})</span></span></div>
+    <div class="overflow-x-auto"><table class="w-full text-sm"><tr class="${th}"><th class="text-left py-2 px-3">Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>${bat || '<tr><td class="p-3 text-slate-500">Abhi koi ball nahi hui.</td></tr>'}</table></div>
+    <p class="text-xs text-slate-400">Extras: ${c.ext}${c.fow.length ? ' • Fall of wickets: ' + c.fow.join(', ') : ''}</p>
+    <div class="overflow-x-auto"><table class="w-full text-sm"><tr class="${th}"><th class="text-left py-2 px-3">Bowler</th><th>O</th><th>R</th><th>W</th><th>Econ</th></tr>${bowl}</table></div>
+  </div>`;
+}
 
-    function updateAuthUI() {
-      const badge = document.getElementById('adminBadge');
-      const btnText = document.getElementById('authBtnText');
-      const adminTab = document.getElementById('nav-admin');
-      const adminCols = document.querySelectorAll('.admin-col');
+function renderLive() {
+  const L = state.live, av = document.getElementById('liveAdmin'), lv = document.getElementById('liveView');
+  if (!av) return;
+  const card = 'glass-card rounded-2xl p-5';
 
-      if (isAdmin) {
-        badge.classList.remove('hidden');
-        badge.classList.add('flex');
-        btnText.textContent = 'Logout';
-        adminTab.classList.remove('hidden');
-        adminCols.forEach(c => c.classList.remove('hidden'));
-      } else {
-        badge.classList.add('hidden');
-        badge.classList.remove('flex');
-        btnText.textContent = 'Admin Login';
-        adminTab.classList.add('hidden');
-        adminCols.forEach(c => c.classList.add('hidden'));
-      }
-    }
+  // Admin scorer pad
+  if (!isAdmin) av.innerHTML = '';
+  else if (!L || L.done) {
+    const to = state.teams.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+    av.innerHTML = `<div class="${card} space-y-3 border border-rose-500/30">
+      <h3 class="font-sport text-lg font-bold text-rose-400">Naya live match shuru karein</h3>
+      <div class="grid sm:grid-cols-4 gap-2">
+        <input id="lTitle" placeholder="Match #1" class="${inp}">
+        <select id="lBat" class="${inp}"><option value="">Pehle batting</option>${to}</select>
+        <select id="lBowl" class="${inp}"><option value="">Pehle bowling</option>${to}</select>
+        <input id="lOvers" type="number" value="10" min="1" class="${inp}" title="Overs"></div>
+      <button onclick="lStart()" class="w-full py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-sm">Start live match</button>
+      ${L ? `<button onclick="if(confirm('Purana live scorecard hatayein?')){state.live=null;saveState();renderAll();}" class="text-xs text-slate-400 hover:text-white">Purana live scorecard hatayein</button>` : ''}</div>`;
+  } else {
+    const inn = L.inn[L.cur], c = calc(inn), outs = c.order.filter(id => c.bat[id].out);
+    const xb = (x, l) => `<button onclick="lX('${x}')" class="px-3 py-2 rounded-lg text-xs font-bold ${pendExtra === x ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-white'}">${l}</button>`;
+    const rb = r => `<button onclick="lBall(${r})" class="py-3 rounded-xl font-sport font-bold text-lg ${r === 4 ? 'bg-sky-500 text-slate-950' : r === 6 ? 'gold-gradient text-slate-950' : 'bg-slate-800 text-white hover:bg-slate-700'}">${r}</button>`;
+    av.innerHTML = `<div class="${card} space-y-4 border border-rose-500/30">
+      <div class="flex justify-between items-center"><h3 class="font-sport text-lg font-bold text-rose-400">Scorer pad — ${T(inn.bat)?.code} batting</h3>
+        <span class="font-sport text-xl font-bold">${c.runs}/${c.wk} (${oc(c.legal)}/${L.overs})</span></div>
+      <div class="grid sm:grid-cols-3 gap-2">
+        <label class="text-xs text-slate-400">Striker<select onchange="lSet('s',this.value)" class="w-full mt-1 ${inp}">${opts(inn.bat, L.s, outs)}</select></label>
+        <label class="text-xs text-slate-400">Non-striker<select onchange="lSet('ns',this.value)" class="w-full mt-1 ${inp}">${opts(inn.bat, L.ns, outs)}</select></label>
+        <label class="text-xs text-slate-400">Bowler<select onchange="lSet('bw',this.value)" class="w-full mt-1 ${inp}">${opts(inn.bowl, L.bw)}</select></label></div>
+      <div class="flex flex-wrap gap-2 items-center">${xb('wd', 'Wide')}${xb('nb', 'No ball')}${xb('b', 'Bye')}${xb('lb', 'Leg bye')}
+        <span class="text-[11px] text-slate-500">Wide/No ball ka 1 run apne aap judega — neeche sirf extra bhaage runs dabayein</span></div>
+      <div class="grid grid-cols-7 gap-2">${[0, 1, 2, 3, 4, 5, 6].map(rb).join('')}</div>
+      <details class="bg-slate-900/70 rounded-xl p-3"><summary class="cursor-pointer text-rose-400 font-bold text-sm">Wicket</summary>
+        <div class="grid sm:grid-cols-4 gap-2 mt-3">
+          <select id="wType" class="${inp}"><option value="bowled">Bowled</option><option value="caught">Caught</option><option value="lbw">LBW</option><option value="runout">Run out</option><option value="stumped">Stumped</option><option value="hitwicket">Hit wicket</option></select>
+          <select id="wOut" class="${inp}"><option value="s">Striker out (${nm(L.s)})</option><option value="ns">Non-striker out (${nm(L.ns)})</option></select>
+          <select id="wF" class="${inp}">${opts(inn.bowl, '', [], 'Fielder (catch/run out/stumping)')}</select>
+          <input id="wRuns" type="number" value="0" min="0" title="Run out se pehle bhaage runs" class="${inp}"></div>
+        <button onclick="lWkt()" class="mt-2 w-full py-2 rounded-xl bg-rose-500 text-white font-bold text-sm">Wicket record karein</button></details>
+      <div class="flex gap-2">
+        <button onclick="lUndo()" class="flex-1 py-2 rounded-xl bg-slate-800 text-white text-sm font-semibold">Last ball undo</button>
+        <button onclick="lEndInn()" class="flex-1 py-2 rounded-xl bg-sky-500 text-slate-950 text-sm font-bold">${L.cur ? 'Finish match' : 'End innings'}</button></div></div>`;
+  }
 
-    function saveTeam(e) {
-      e.preventDefault();
-      if (!isAdmin) return;
+  // Public live view
+  if (!L) { lv.innerHTML = `<div class="${card} text-center text-slate-400">Abhi koi live match nahi chal raha.</div>`; return; }
+  const cs = L.inn.map(calc), c = cs[L.cur], inn = L.inn[L.cur];
+  let info = `CRR ${c.legal ? (c.runs * 6 / c.legal).toFixed(2) : '0.00'}`;
+  if (L.cur === 1 && !L.done) {
+    const need = cs[0].runs + 1 - c.runs, left = L.overs * 6 - c.legal;
+    info += need > 0 ? ` • Jeetne ke liye ${need} runs, ${left} balls me • RRR ${left ? (need * 6 / left).toFixed(2) : '-'}` : '';
+  }
+  let k = 0, start = 0;
+  inn.balls.forEach((b, i) => { if (isLegal(b)) { k++; if (k % 6 === 0) start = i + 1; } });
+  k = 0;
+  const com = inn.balls.map(b => {
+    const no = `${Math.floor(k / 6)}.${k % 6 + 1}`; if (isLegal(b)) k++;
+    const ex = { wd: 'Wide', nb: 'No ball', b: 'Byes', lb: 'Leg byes' }[b.x];
+    const d = b.w ? `<span class="text-rose-400 font-bold">OUT! ${nm(b.w.out)} ${dis(b)}</span>`
+      : ex ? `${ex}${b.r ? ' + ' + b.r : ''}` : b.r === 6 ? '<span class="text-amber-400 font-bold">SIX!</span>'
+      : b.r === 4 ? '<span class="text-sky-400 font-bold">FOUR!</span>' : b.r ? `${b.r} run${b.r > 1 ? 's' : ''}` : 'dot ball';
+    return `<div class="flex gap-3 py-2 border-t border-white/5 text-sm"><span class="font-sport text-slate-400 w-10 shrink-0">${no}</span>
+      <div><div class="text-slate-200">${nm(b.bw)} to ${nm(b.s)}, ${d}</div><div class="text-[10px] text-slate-500">${b.t}</div></div></div>`;
+  }).reverse().slice(0, 30).join('');
 
-      const editId = document.getElementById('editTeamId').value;
-      const name = document.getElementById('teamName').value.trim();
-      const code = document.getElementById('teamCode').value.trim().toUpperCase();
-      const captain = document.getElementById('teamCaptain').value.trim();
-      const played = parseInt(document.getElementById('teamPlayed').value) || 0;
-      const won = parseInt(document.getElementById('teamWon').value) || 0;
-      const lost = parseInt(document.getElementById('teamLost').value) || 0;
-      const nrr = document.getElementById('teamNrr').value.trim() || '+0.000';
-      const points = won * 2;
+  lv.innerHTML = `<div class="${card} border-t-4 border-t-rose-500 space-y-3">
+      <div class="flex justify-between items-center"><span class="font-sport font-bold text-amber-400">${L.title}</span>
+        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${L.done ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400 animate-pulse'}">${L.done ? 'COMPLETED' : 'LIVE'}</span></div>
+      ${cs.map((x, i) => `<div class="flex justify-between"><span class="font-bold text-white">${T(L.inn[i].bat)?.name}</span>
+        <span class="font-sport font-bold text-xl">${x.runs}/${x.wk} <span class="text-sm text-slate-400">(${oc(x.legal)}/${L.overs})</span></span></div>`).join('')}
+      <p class="text-sm ${L.done ? 'text-emerald-400 font-semibold' : 'text-slate-300'}">${L.done ? L.summary : info}</p>
+      ${L.done ? '' : `<div><div class="text-xs text-slate-400 mb-2">Is over me</div><div class="flex flex-wrap gap-2">${inn.balls.slice(start).map(chip).join('') || '<span class="text-xs text-slate-500">Naya over</span>'}</div></div>`}
+    </div>
+    ${L.inn.map((_, i) => i).reverse().map(i => inningsCard(L, i)).join('')}
+    <div class="${card}"><h3 class="font-sport text-lg font-bold text-white mb-2">Ball-by-ball commentary</h3>${com || '<p class="text-sm text-slate-500">Pehli ball ka intezaar...</p>'}</div>`;
+}
 
-      if (editId) {
-        const idx = state.teams.findIndex(t => t.id === editId);
-        if (idx !== -1) {
-          state.teams[idx] = { ...state.teams[idx], name, code, captain, played, won, lost, nrr, points };
-          addAuditLog('TEAM UPDATED', `${name} (${code}) updated — Pts: ${points}, W: ${won}, L: ${lost}, NRR: ${nrr}`);
-          showToast('Team updated with live timestamp!');
-        }
-      } else {
-        state.teams.push({
-          id: 'T-' + Date.now(),
-          name, code, captain, played, won, lost, nrr, points
-        });
-        addAuditLog('TEAM ADDED', `New Team Registered: ${name} (${code}) • Captain: ${captain}`);
-        showToast('New Team added & timestamped!');
-      }
+// renderAll ke saath live bhi render ho
+const _kplBaseRender = renderAll;
+renderAll = function () { _kplBaseRender(); renderLive(); };
+// Dusre tab/window me khula ho to apne aap refresh
+window.addEventListener('storage', e => { if (e.key === STORAGE_KEY) { loadState(); renderAll(); } });
+renderAll();
+</script>
 
-      resetTeamForm();
-      saveState();
-      renderAll();
-    }
-
-    function editTeam(id) {
-      const t = state.teams.find(x => x.id === id);
-      if (!t) return;
-      document.getElementById('editTeamId').value = t.id;
-      document.getElementById('teamName').value = t.name;
-      document.getElementById('teamCode').value = t.code;
-      document.getElementById('teamCaptain').value = t.captain;
-      document.getElementById('teamPlayed').value = t.played;
-      document.getElementById('teamWon').value = t.won;
-      document.getElementById('teamLost').value = t.lost;
-      document.getElementById('teamNrr').value = t.nrr;
-      document.getElementById('teamFormTitle').textContent = 'Edit Team: ' + t.code;
-      document.getElementById('teamSubmitBtn').textContent = 'Update Team & Stamp Time';
-      document.getElementById('cancelTeamEditBtn').classList.remove('hidden');
-      switchPage('admin');
-    }
-
-    function deleteTeam(id) {
-      if (!isAdmin) return;
-      const t = state.teams.find(x => x.id === id);
-      if (!t || !confirm(`Delete team "${t.name}"?`)) return;
-      state.teams = state.teams.filter(x => x.id !== id);
-      addAuditLog('TEAM REMOVED', `Team deleted: ${t.name} (${t.code})`);
-      saveState();
-      renderAll();
-      showToast('Team deleted.');
-    }
-
-    function resetTeamForm() {
-      document.getElementById('editTeamId').value = '';
-      document.getElementById('teamName').value = '';
-      document.getElementById('teamCode').value = '';
-      document.getElementById('teamCaptain').value = '';
-      document.getElementById('teamPlayed').value = 0;
-      document.getElementById('teamWon').value = 0;
-      document.getElementById('teamLost').value = 0;
-      document.getElementById('teamNrr').value = '+0.000';
-      document.getElementById('teamFormTitle').textContent = '1. Add New Team';
-      document.getElementById('teamSubmitBtn').textContent = 'Save Team & Stamp Time';
-      document.getElementById('cancelTeamEditBtn').classList.add('hidden');
-    }
-
-    function savePlayer(e) {
-      e.preventDefault();
-      if (!isAdmin) return;
-
-      const editId = document.getElementById('editPlayerId').value;
-      const name = document.getElementById('playerName').value.trim();
-      const teamId = document.getElementById('playerTeam').value;
-      if (!teamId) {
-        alert('Pehle kam se kam ek Team add karein!');
-        return;
-      }
-      const role = document.getElementById('playerRole').value;
-      const runs = parseInt(document.getElementById('playerRuns').value) || 0;
-      const balls = parseInt(document.getElementById('playerBalls').value) || 0;
-      const fours = parseInt(document.getElementById('playerFours').value) || 0;
-      const sixes = parseInt(document.getElementById('playerSixes').value) || 0;
-      const wickets = parseInt(document.getElementById('playerWickets').value) || 0;
-      const matches = parseInt(document.getElementById('playerMatches').value) || 0;
-      const teamObj = state.teams.find(t => t.id === teamId);
-      const teamCode = teamObj ? teamObj.code : 'N/A';
-
-      if (editId) {
-        const idx = state.players.findIndex(p => p.id === editId);
-        if (idx !== -1) {
-          const stamp = addAuditLog(
-            'PLAYER STATS UPDATED',
-            `${name} (${teamCode}) — Runs: ${runs} (${balls}b), 4s: ${fours}, 6s: ${sixes}, Wkts: ${wickets}`
-          );
-          state.players[idx] = { ...state.players[idx], name, teamId, role, runs, balls, fours, sixes, wickets, matches, updatedAt: stamp };
-          showToast('Player stats updated with timestamp!');
-        }
-      } else {
-        const stamp = addAuditLog(
-          'PLAYER UPLOADED',
-          `${name} (${teamCode}) registered — Runs: ${runs}, 6s: ${sixes}, Wkts: ${wickets}`
-        );
-        state.players.push({
-          id: 'P-' + Date.now(),
-          name, teamId, role, runs, balls, fours, sixes, wickets, matches,
-          updatedAt: stamp
-        });
-        showToast('Player stats uploaded & timestamped!');
-      }
-
-      resetPlayerForm();
-      saveState();
-      renderAll();
-    }
-
-    function editPlayer(id) {
-      const p = state.players.find(x => x.id === id);
-      if (!p) return;
-      document.getElementById('editPlayerId').value = p.id;
-      document.getElementById('playerName').value = p.name;
-      document.getElementById('playerTeam').value = p.teamId;
-      document.getElementById('playerRole').value = p.role;
-      document.getElementById('playerRuns').value = p.runs;
-      document.getElementById('playerBalls').value = p.balls;
-      document.getElementById('playerFours').value = p.fours;
-      document.getElementById('playerSixes').value = p.sixes;
-      document.getElementById('playerWickets').value = p.wickets;
-      document.getElementById('playerMatches').value = p.matches;
-      document.getElementById('playerFormTitle').textContent = 'Update: ' + p.name;
-      document.getElementById('playerSubmitBtn').textContent = 'Save Updated Stats';
-      document.getElementById('cancelPlayerEditBtn').classList.remove('hidden');
-      switchPage('admin');
-    }
-
-    function deletePlayer(id) {
-      if (!isAdmin) return;
-      const p = state.players.find(x => x.id === id);
-      if (!p || !confirm(`Delete player "${p.name}"?`)) return;
-      state.players = state.players.filter(x => x.id !== id);
-      addAuditLog('PLAYER REMOVED', `Player deleted: ${p.name}`);
-      saveState();
-      renderAll();
-      showToast('Player removed.');
-    }
-
-    function resetPlayerForm() {
-      document.getElementById('editPlayerId').value = '';
-      document.getElementById('playerName').value = '';
-      document.getElementById('playerRuns').value = 0;
-      document.getElementById('playerBalls').value = 0;
-      document.getElementById('playerFours').value = 0;
-      document.getElementById('playerSixes').value = 0;
-      document.getElementById('playerWickets').value = 0;
-      document.getElementById('playerMatches').value = 1;
-      document.getElementById('playerFormTitle').textContent = '2. Add / Update Player';
-      document.getElementById('playerSubmitBtn').textContent = 'Upload Player Stats & Stamp Time';
-      document.getElementById('cancelPlayerEditBtn').classList.add('hidden');
-    }
-
-    function saveMatch(e) {
-      e.preventDefault();
-      if (!isAdmin) return;
-
-      const title = document.getElementById('matchNumber').value.trim();
-      const status = document.getElementById('matchStatus').value;
-      const teamAId = document.getElementById('matchTeamA').value;
-      const teamBId = document.getElementById('matchTeamB').value;
-      const scoreA = document.getElementById('matchScoreA').value.trim() || 'Yet to bat';
-      const scoreB = document.getElementById('matchScoreB').value.trim() || 'Yet to bat';
-      const summary = document.getElementById('matchSummary').value.trim();
-
-      if (!teamAId || !teamBId || teamAId === teamBId) {
-        alert('Do alag-alag teams select karein!');
-        return;
-      }
-
-      const tA = state.teams.find(t => t.id === teamAId);
-      const tB = state.teams.find(t => t.id === teamBId);
-      const stamp = addAuditLog(
-        'MATCH SCORECARD UPLOADED',
-        `${title}: ${tA?.code} (${scoreA}) vs ${tB?.code} (${scoreB}) — ${summary}`
-      );
-
-      state.matches.unshift({
-        id: 'M-' + Date.now(),
-        title, status,
-        teamAName: tA ? tA.name : 'Team A',
-        teamACode: tA ? tA.code : 'TMA',
-        teamBName: tB ? tB.name : 'Team B',
-        teamBCode: tB ? tB.code : 'TMB',
-        scoreA, scoreB, summary,
-        uploadedAt: stamp
-      });
-
-      document.getElementById('matchNumber').value = '';
-      document.getElementById('matchScoreA').value = '';
-      document.getElementById('matchScoreB').value = '';
-      document.getElementById('matchSummary').value = '';
-
-      saveState();
-      renderAll();
-      showToast('Match scorecard published with timestamp!');
-    }
-
-    function deleteMatch(id) {
-      if (!isAdmin) return;
-      const m = state.matches.find(x => x.id === id);
-      if (!m || !confirm(`Delete ${m.title}?`)) return;
-      state.matches = state.matches.filter(x => x.id !== id);
-      addAuditLog('MATCH REMOVED', `Deleted scorecard: ${m.title}`);
-      saveState();
-      renderAll();
-      showToast('Match deleted.');
-    }
-
-    function resetAllData() {
-      if (!isAdmin) return;
-      if (!confirm('Kya aap sach me saara data clear karna chahte hain?')) return;
-      state = { teams: [], players: [], matches: [], logs: [] };
-      saveState();
-      renderAll();
-      showToast('All data cleared.');
-    }
-
-    function renderAll() {
-      updateAuthUI();
-
-      document.getElementById('statTotalTeams').textContent = state.teams.length;
-      document.getElementById('statTotalPlayers').textContent = state.players.length;
-      document.getElementById('statTotalSixes').textContent = state.players.reduce((s, p) => s + (p.sixes || 0), 0);
-      document.getElementById('statTotalRuns').textContent = state.players.reduce((s, p) => s + (p.runs || 0), 0);
-      document.getElementById('logCountBadge').textContent = state.logs.length;
-
-      const teamFilter = document.getElementById('teamFilter');
-      const currentFilter = teamFilter.value;
-      const teamOptions = state.teams.map(t => `<option value="${t.id}">${t.name} (${t.code})</option>`).join('');
-
-      teamFilter.innerHTML = `<option value="ALL">All Teams</option>` + teamOptions;
-      teamFilter.value = currentFilter || 'ALL';
-
-      const defaultSelect = state.teams.length ? `<option value="">-- Select Team --</option>` + teamOptions : `<option value="">-- Pehle Team Add Karein --</option>`;
-      document.getElementById('playerTeam').innerHTML = defaultSelect;
-      document.getElementById('matchTeamA').innerHTML = defaultSelect;
-      document.getElementById('matchTeamB').innerHTML = defaultSelect;
-
-      const byRuns = [...state.players].sort((a, b) => b.runs - a.runs);
-      const bySixes = [...state.players].sort((a, b) => b.sixes - a.sixes);
-      const byWickets = [...state.players].sort((a, b) => b.wickets - a.wickets);
-      const getTeamCode = (tid) => state.teams.find(t => t.id === tid)?.code || 'N/A';
-
-      document.getElementById('orangeCapCard').innerHTML = byRuns.length
-        ? `<div class="font-sport text-2xl font-bold text-white">${byRuns[0].name}</div>
-           <div class="text-xs text-slate-400 mt-0.5">${getTeamCode(byRuns[0].teamId)} • ${byRuns[0].matches} Matches</div>
-           <div class="mt-3 text-3xl font-sport font-bold text-orange-400">${byRuns[0].runs} <span class="text-xs font-normal text-slate-400">Runs (${byRuns[0].fours}x4, ${byRuns[0].sixes}x6)</span></div>`
-        : 'Abhi koi player data upload nahi hua hai.';
-
-      document.getElementById('sixesKingCard').innerHTML = bySixes.length
-        ? `<div class="font-sport text-2xl font-bold text-white">${bySixes[0].name}</div>
-           <div class="text-xs text-slate-400 mt-0.5">${getTeamCode(bySixes[0].teamId)} • ${bySixes[0].runs} Runs</div>
-           <div class="mt-3 text-3xl font-sport font-bold text-amber-400">${bySixes[0].sixes} <span class="text-xs font-normal text-slate-400">Sixes Hit</span></div>`
-        : 'Abhi koi player data upload nahi hua hai.';
-
-      document.getElementById('purpleCapCard').innerHTML = byWickets.length
-        ? `<div class="font-sport text-2xl font-bold text-white">${byWickets[0].name}</div>
-           <div class="text-xs text-slate-400 mt-0.5">${getTeamCode(byWickets[0].teamId)} • ${byWickets[0].matches} Matches</div>
-           <div class="mt-3 text-3xl font-sport font-bold text-purple-400">${byWickets[0].wickets} <span class="text-xs font-normal text-slate-400">Wickets</span></div>`
-        : 'Abhi koi player data upload nahi hua hai.';
-
-      const sortedTeams = [...state.teams].sort((a, b) => b.points - a.points || parseFloat(b.nrr) - parseFloat(a.nrr));
-      const ptBody = document.getElementById('pointsTableBody');
-      if (!sortedTeams.length) {
-        ptBody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">Koi team add nahi ki gayi hai.</td></tr>`;
-      } else {
-        ptBody.innerHTML = sortedTeams.map((t, i) => `
-          <tr class="hover:bg-white/[0.02]">
-            <td class="py-3.5 px-4 font-sport font-bold text-amber-400">#${i + 1}</td>
-            <td class="py-3.5 px-4">
-              <div class="font-bold text-white">${t.name} <span class="text-xs text-slate-400">(${t.code})</span></div>
-              <div class="text-[11px] text-slate-400">Capt: ${t.captain}</div>
-            </td>
-            <td class="py-3.5 px-3 text-center text-slate-300">${t.played}</td>
-            <td class="py-3.5 px-3 text-center text-emerald-400 font-semibold">${t.won}</td>
-            <td class="py-3.5 px-3 text-center text-rose-400">${t.lost}</td>
-            <td class="py-3.5 px-3 text-center text-slate-300 font-mono text-xs">${t.nrr}</td>
-            <td class="py-3.5 px-4 text-center font-sport font-bold text-lg text-white">${t.points}</td>
-            <td class="py-3.5 px-4 text-right admin-col ${isAdmin ? '' : 'hidden'} space-x-2">
-              <button onclick="editTeam('${t.id}')" class="text-xs text-amber-400 hover:underline">Edit</button>
-              <button onclick="deleteTeam('${t.id}')" class="text-xs text-rose-400 hover:underline">Del</button>
-            </td>
-          </tr>
-        `).join('');
-      }
-
-      const teamsGrid = document.getElementById('teamsGrid');
-      teamsGrid.innerHTML = sortedTeams.map(t => {
-        const squad = state.players.filter(p => p.teamId === t.id);
-        return `
-              <div class="glass-card rounded-2xl p-5 space-y-3">
-            <div class="flex items-center justify-between border-b border-white/10 pb-3">
-              <div>
-                <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 font-sport text-xs font-bold">${t.code}</span>
-                <h4 class="font-sport text-lg font-bold text-white mt-1">${t.name}</h4>
-                <p class="text-xs text-slate-400">Captain: ${t.captain}</p>
-              </div>
-              <div class="text-right">
-                <div class="font-sport text-2xl font-bold text-emerald-400">${t.points} PTS</div>
-                <div class="text-[11px] text-slate-400">Squad: ${squad.length} Players</div>
-              </div>
-            </div>
-            <div class="space-y-1.5">
-              ${squad.length ? squad.map(p => `
-                <div class="flex items-center justify-between text-xs bg-slate-900/70 px-3 py-2 rounded-lg">
-                  <span class="text-white font-medium">${p.name} <span class="text-slate-500">(${p.role})</span></span>
-                  <span class="text-amber-400 font-semibold">${p.runs}R • ${p.sixes}x6 • ${p.wickets}W</span>
-                </div>
-              `).join('') : '<p class="text-xs text-slate-500">Is team me abhi koi player add nahi hai.</p>'}
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      const searchQ = document.getElementById('playerSearch').value.toLowerCase();
-      const filterT = document.getElementById('teamFilter').value;
-      const sortBy = document.getElementById('sortPlayers').value;
-
-      let filteredPlayers = state.players.filter(p => {
-        const matchesName = p.name.toLowerCase().includes(searchQ);
-        const matchesTeam = filterT === 'ALL' || p.teamId === filterT;
-        return matchesName && matchesTeam;
-      });
-      filteredPlayers.sort((a, b) => (b[sortBy] || 0) - (a[sortBy] || 0));
-
-      const pBody = document.getElementById('playersTableBody');
-      if (!filteredPlayers.length) {
-        pBody.innerHTML = `<tr><td colspan="11" class="py-8 text-center text-slate-400">Koi player record nahi mila.</td></tr>`;
-      } else {
-        pBody.innerHTML = filteredPlayers.map((p, idx) => {
-          const sr = p.balls > 0 ? ((p.runs / p.balls) * 100).toFixed(1) : '0.0';
-          return `
-            <tr class="hover:bg-white/[0.02]">
-              <td class="py-3.5 px-4 font-sport text-slate-400">${idx + 1}</td>
-              <td class="py-3.5 px-4">
-                <div class="font-bold text-white">${p.name}</div>
-                <div class="text-[11px] text-slate-400">${p.role}</div>
-              </td>
-              <td class="py-3.5 px-4"><span class="px-2 py-0.5 rounded bg-white/5 text-xs font-semibold text-slate-300">${getTeamCode(p.teamId)}</span></td>
-              <td class="py-3.5 px-3 text-center font-bold text-white">${p.runs}</td>
-              <td class="py-3.5 px-3 text-center text-slate-400">${p.balls}</td>
-              <td class="py-3.5 px-3 text-center text-slate-300">${p.fours}</td>
-              <td class="py-3.5 px-3 text-center font-bold text-amber-400">${p.sixes}</td>
-              <td class="py-3.5 px-3 text-center text-slate-300 text-xs">${sr}</td>
-              <td class="py-3.5 px-3 text-center font-bold text-purple-400">${p.wickets}</td>
-              <td class="py-3.5 px-4 text-right text-[11px] text-emerald-400 font-mono">${p.updatedAt || '-'}</td>
-              <td class="py-3.5 px-4 text-right admin-col ${isAdmin ? '' : 'hidden'} space-x-2">
-                <button onclick="editPlayer('${p.id}')" class="text-xs text-amber-400 hover:underline">Edit</button>
-                <button onclick="deletePlayer('${p.id}')" class="text-xs text-rose-400 hover:underline">Del</button>
-              </td>
-            </tr>
-          `;
-        }).join('');
-      }
-
-      const mList = document.getElementById('matchesList');
-      if (!state.matches.length) {
-        mList.innerHTML = `<div class="glass-card rounded-2xl p-8 text-center text-slate-400 col-span-full">Abhi tak koi match upload nahi kiya gaya hai.</div>`;
-      } else {
-        mList.innerHTML = state.matches.map(m => `
-          <div class="glass-card rounded-2xl p-5 space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="font-sport text-sm font-bold text-amber-400">${m.title}</span>
-              <div class="flex items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${m.status === 'LIVE' ? 'bg-rose-500/20 text-rose-400 animate-pulse' : 'bg-emerald-500/20 text-emerald-400'}">${m.status}</span>
-                ${isAdmin ? `<button onclick="deleteMatch('${m.id}')" class="text-xs text-rose-400 hover:underline">Del</button>` : ''}
-              </div>
-            </div>
-            <div class="space-y-2 py-2">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-white">${m.teamAName} (${m.teamACode})</span>
-                <span class="font-sport font-bold text-amber-400">${m.scoreA}</span>
-              </div>
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-white">${m.teamBName} (${m.teamBCode})</span>
-                <span class="font-sport font-bold text-sky-400">${m.scoreB}</span>
-              </div>
-            </div>
-            <div class="pt-2 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
-              <span class="text-emerald-400 font-semibold">${m.summary}</span>
-              <span class="text-[11px] text-slate-500 font-mono">Uploaded: ${m.uploadedAt}</span>
-            </div>
-          </div>
-        `).join('');
-      }
-      const homeLogs = document.getElementById('homeRecentLogs');
-      const fullLogs = document.getElementById('auditLogList');
-
-      if (!state.logs.length) {
-        homeLogs.innerHTML = `Abhi tak koi record upload nahi hua hai. Admin Login karke data add karein.`;
-        fullLogs.innerHTML = `<div class="glass-card rounded-2xl p-8 text-center text-slate-400">Koi timestamp log maujood nahi hai.</div>`;
-      } else {
-        const renderLogItem = (l) => `
-          <div class="bg-slate-900/80 border border-white/10 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">${l.action}</span>
-                <span class="text-[11px] text-slate-400">Verified by <strong class="text-white">${l.by}</strong></span>
-              </div>
-              <p class="text-xs sm:text-sm text-slate-200 mt-1">${l.details}</p>
-            </div>
-            <div class="text-[11px] font-mono text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 rounded-lg shrink-0">
-              🕒 ${l.timestamp}
-            </div>
-          </div>
-        `;
-        homeLogs.innerHTML = state.logs.slice(0, 4).map(renderLogItem).join('');
-        fullLogs.innerHTML = state.logs.map(renderLogItem).join('');
-      }
-    }
-
-         const pBody = document.getElementById('playersTableBody');
-      if (!filteredPlayers.length) {
-        pBody.innerHTML = `<tr><td colspan="11" class="py-8 text-center text-slate-400">Koi player record nahi mila.</td></tr>`;
-      } else {
-        pBody.innerHTML = filteredPlayers.map((p, i) => {
-          const sr = p.balls > 0 ? ((p.runs / p.balls) * 100).toFixed(1) : '0.0';
-          return `
-            <tr class="hover:bg-white/[0.02]">
-              <td class="py-3.5 px-4 font-sport font-bold text-slate-400">#${i + 1}</td>
-              <td class="py-3.5 px-4">
-                <div class="font-bold text-white">${p.name}</div>
-                <div class="text-[11px] text-slate-400">${p.role} • ${p.matches}M</div>
-              </td>
-              <td class="py-3.5 px-4">
-                <span class="px-2 py-0.5 rounded bg-slate-800 text-amber-400 font-sport text-xs font-bold">${getTeamCode(p.teamId)}</span>
-              </td>
-              <td class="py-3.5 px-3 text-center font-bold text-white">${p.runs}</td>
-              <td class="py-3.5 px-3 text-center text-slate-400">${p.balls}</td>
-              <td class="py-3.5 px-3 text-center text-slate-300">${p.fours}</td>
-              <td class="py-3.5 px-3 text-center font-bold text-amber-400">${p.sixes}</td>
-              <td class="py-3.5 px-3 text-center text-slate-300 font-mono text-xs">${sr}</td>
-              <td class="py-3.5 px-3 text-center font-bold text-purple-400">${p.wickets}</td>
-              <td class="py-3.5 px-4 text-right text-[11px] text-slate-400">${p.updatedAt || '-'}</td>
-              <td class="py-3.5 px-4 text-right admin-col ${isAdmin ? '' : 'hidden'} space-x-2">
-                <button onclick="editPlayer('${p.id}')" class="text-xs text-amber-400 hover:underline">Edit</button>
-                <button onclick="deletePlayer('${p.id}')" class="text-xs text-rose-400 hover:underline">Del</button>
-              </td>
-            </tr>
-          `;
-        }).join('');
-      }
-
-      // Render Matches
-      const matchesList = document.getElementById('matchesList');
-      if (!state.matches.length) {
-        matchesList.innerHTML = `<div class="glass-card rounded-2xl p-8 text-center text-slate-400 col-span-full">Abhi tak koi match upload nahi kiya gaya hai.</div>`;
-      } else {
-        matchesList.innerHTML = state.matches.map(m => {
-          const badgeColor = m.status === 'LIVE'
-            ? 'bg-rose-500/20 text-rose-400 border-rose-500/30 animate-pulse'
-            : m.status === 'COMPLETED'
-              ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
-              : 'bg-sky-500/20 text-sky-400 border-sky-500/30';
-          return `
-            <div class="glass-card rounded-2xl p-5 space-y-4">
-              <div class="flex items-center justify-between">
-                <span class="font-sport font-bold text-sm text-amber-400">${m.title}</span>
-                <div class="flex items-center gap-2">
-                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badgeColor}">${m.status}</span>
-                  ${isAdmin ? `<button onclick="deleteMatch('${m.id}')" class="text-xs text-rose-400 hover:underline">Del</button>` : ''}
-                </div>
-              </div>
-              <div class="space-y-2.5">
-                <div class="flex items-center justify-between bg-slate-900/80 px-3.5 py-2.5 rounded-xl">
-                  <span class="font-bold text-white">${m.teamAName} <span class="text-xs text-slate-400">(${m.teamACode})</span></span>
-                  <span class="font-sport font-bold text-amber-400">${m.scoreA}</span>
-                </div>
-                <div class="flex items-center justify-between bg-slate-900/80 px-3.5 py-2.5 rounded-xl">
-                  <span class="font-bold text-white">${m.teamBName} <span class="text-xs text-slate-400">(${m.teamBCode})</span></span>
-                  <span class="font-sport font-bold text-amber-400">${m.scoreB}</span>
-                </div>
-              </div>
-              <div class="pt-2 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
-                <span class="text-emerald-400 font-semibold">${m.summary}</span>
-                <span class="text-[11px] text-slate-500">Stamped: ${m.uploadedAt}</span>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-
-      // Render Audit Logs (Full & Home Preview)
-      const auditList = document.getElementById('auditLogList');
-      const homeLogs = document.getElementById('homeRecentLogs');
-
-      if (!state.logs.length) {
-        auditList.innerHTML = `<div class="glass-card rounded-2xl p-8 text-center text-slate-400">Koi timestamp log maujood nahi hai.</div>`;
-        homeLogs.innerHTML = `Abhi tak koi record upload nahi hua hai. Admin Login karke data add karein.`;
-      } else {
-        const logCard = (l) => `
-          <div class="glass-card rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-l-2 border-l-emerald-500">
-            <div>
-              <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[10px] font-bold uppercase tracking-wider">${l.action}</span>
-              <p class="text-sm text-white font-medium mt-1">${l.details}</p>
-            </div>
-            <div class="text-left sm:text-right shrink-0">
-              <div class="text-xs font-mono text-amber-400">${l.timestamp}</div>
-              <div class="text-[11px] text-slate-500">Verified by ${l.by}</div>
-            </div>
-          </div>
-        `;
-        auditList.innerHTML = state.logs.map(logCard).join('');
-        homeLogs.innerHTML = state.logs.slice(0, 4).map(logCard).join('');
-      }
-    }
-
-    // Initialize App
-    loadState();
-    renderAll();
-  </script>
 </body>
 </html>
-
