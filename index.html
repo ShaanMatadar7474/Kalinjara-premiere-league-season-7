@@ -64,10 +64,11 @@
         <div class="bg-slate-900/90 rounded-xl p-3"><div id="statTotalRuns" class="font-sport text-2xl font-bold text-sky-400">0</div><div class="text-[11px] text-slate-400">Runs</div></div>
       </div>
     </div>
-    <div class="grid md:grid-cols-3 gap-4">
+    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
       <div class="glass-card rounded-2xl p-5 border-t-4 border-t-orange-500"><div class="text-xs font-bold text-orange-400 mb-3">Orange Cap • Most runs</div><div id="orangeCapCard"></div></div>
       <div class="glass-card rounded-2xl p-5 border-t-4 border-t-amber-400"><div class="text-xs font-bold text-amber-400 mb-3">Sixes King • Most 6s</div><div id="sixesKingCard"></div></div>
       <div class="glass-card rounded-2xl p-5 border-t-4 border-t-purple-500"><div class="text-xs font-bold text-purple-400 mb-3">Purple Cap • Most wickets</div><div id="purpleCapCard"></div></div>
+      <div class="glass-card rounded-2xl p-5 border-t-4 border-t-emerald-400"><div class="text-xs font-bold text-emerald-400 mb-3">Player of the Series</div><div id="posCard"></div></div>
     </div>
     <div class="glass-card rounded-2xl p-5">
       <div class="flex justify-between mb-4"><h3 class="font-sport text-lg font-bold">Latest updates</h3><button onclick="switchPage('audit')" class="text-xs text-amber-400 hover:underline">Poora log dekhein</button></div>
@@ -165,6 +166,7 @@
           <div><label class="lbl">Team B score</label><input id="matchScoreB" class="inp"></div>
         </div>
         <div><label class="lbl">Result *</label><input id="matchSummary" required class="inp" placeholder="Kalinjara Kings won by 4 runs"></div>
+        <div><label class="lbl">Man of the Match (optional)</label><input id="matchMom" class="inp"></div>
         <button class="w-full py-2.5 rounded-xl bg-sky-500 text-slate-950 font-bold text-sm">Publish result</button>
       </form>
     </div>
@@ -186,7 +188,14 @@
 <script>
 // ================= FIREBASE SETTINGS =================
 // Firebase console se apna config yahan paste karein. null rahega to data sirf isi phone/browser me rahega.
-const FIREBASE_CONFIG = null;
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBqkrHGpjVsiQ7FSS_rAO7l1awNsWythhA",
+  authDomain: "kpl7-1fae0.firebaseapp.com",
+  projectId: "kpl7-1fae0",
+  storageBucket: "kpl7-1fae0.firebasestorage.app",
+  messagingSenderId: "241299383982",
+  appId: "1:241299383982:web:d5f6e79af5e6218de1af3f"
+};
 /* Example:
 const FIREBASE_CONFIG = {
   apiKey: "....", authDomain: "kpl-xxxx.firebaseapp.com", projectId: "kpl-xxxx",
@@ -330,10 +339,10 @@ function saveMatch(e) {
   if (!a || !b || a === b) return alert('Do alag-alag teams select karein!');
   const m = { id: 'M-' + Date.now(), title: $('matchNumber').value.trim(), status: $('matchStatus').value,
     teamAName: a.name, teamACode: a.code, teamBName: b.name, teamBCode: b.code,
-    scoreA: $('matchScoreA').value.trim() || '-', scoreB: $('matchScoreB').value.trim() || '-', summary: $('matchSummary').value.trim() };
+    scoreA: $('matchScoreA').value.trim() || '-', scoreB: $('matchScoreB').value.trim() || '-', summary: $('matchSummary').value.trim(), mom: $('matchMom').value.trim() };
   m.uploadedAt = addAuditLog('MATCH RESULT UPLOADED', `${m.title}: ${a.code} (${m.scoreA}) vs ${b.code} (${m.scoreB}) — ${m.summary}`);
   state.matches.unshift(m);
-  ['matchNumber', 'matchScoreA', 'matchScoreB', 'matchSummary'].forEach(i => $(i).value = '');
+  ['matchNumber', 'matchScoreA', 'matchScoreB', 'matchSummary', 'matchMom'].forEach(i => $(i).value = '');
   saveState(); renderAll(); showToast('Result publish ho gaya!');
 }
 function deleteMatch(id) {
@@ -378,6 +387,17 @@ function renderAll() {
   $('sixesKingCard').innerHTML = cap('sixes', 'text-amber-400', 'Sixes');
   $('purpleCapCard').innerHTML = cap('wickets', 'text-purple-400', 'Wickets');
 
+  // Player of the Series (sab matches ke points jod kar)
+  const ser = {};
+  state.matches.forEach(m => Object.entries(m.pts || {}).forEach(([id, v]) => ser[id] = (ser[id] || 0) + v));
+  const rank = Object.keys(ser).filter(id => P.some(p => p.id === id)).sort((a, b) => ser[b] - ser[a]);
+  const pn = id => P.find(p => p.id === id)?.name || '—';
+  $('posCard').innerHTML = rank.length ? `<div class="font-sport text-2xl font-bold">${pn(rank[0])}</div>
+      <div class="text-xs text-slate-400">${code(P.find(p => p.id === rank[0]).teamId)} • ${state.matches.filter(m => m.momId === rank[0]).length}x Man of the Match</div>
+      <div class="mt-3 text-3xl font-sport font-bold text-emerald-400">${ser[rank[0]]} <span class="text-xs font-normal text-slate-400">Points</span></div>
+      <div class="mt-3 space-y-1">${rank.slice(1, 5).map((id, i) => `<div class="flex justify-between text-xs text-slate-300"><span>${i + 2}. ${pn(id)}</span><span>${ser[id]} pts</span></div>`).join('')}</div>`
+    : '<span class="text-sm text-slate-400">Live Score se match finish hone par apne aap update hoga.</span>';
+
   // points table + squads
   const teams = [...state.teams].sort((a, b) => b.points - a.points || parseFloat(b.nrr) - parseFloat(a.nrr));
   $('pointsTableBody').innerHTML = teams.length ? teams.map((t, i) => `<tr>
@@ -413,7 +433,7 @@ function renderAll() {
       <span class="flex gap-2"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-400">${m.status}</span>${isAdmin ? `<button onclick="deleteMatch('${m.id}')" class="text-xs text-rose-400">Del</button>` : ''}</span></div>
       <div class="flex justify-between bg-slate-900/80 px-3 py-2 rounded-xl"><span class="font-bold">${m.teamAName}</span><span class="font-sport font-bold text-amber-400">${m.scoreA}</span></div>
       <div class="flex justify-between bg-slate-900/80 px-3 py-2 rounded-xl"><span class="font-bold">${m.teamBName}</span><span class="font-sport font-bold text-amber-400">${m.scoreB}</span></div>
-      <div class="flex flex-wrap justify-between gap-1 text-xs pt-2 border-t border-white/10"><span class="text-emerald-400 font-semibold">${m.summary}</span><span class="text-slate-500">${m.uploadedAt}</span></div></div>`).join('')
+      <div class="flex flex-wrap justify-between gap-1 text-xs pt-2 border-t border-white/10"><span class="text-emerald-400 font-semibold">${m.summary}</span><span class="text-slate-500">${m.uploadedAt}</span></div>${m.mom ? `<div class="text-xs text-amber-300 font-semibold">🏅 Man of the Match: ${m.mom}${m.momPts ? ` (${m.momPts} pts)` : ''}</div>` : ''}</div>`).join('')
     : '<div class="glass-card rounded-2xl p-8 text-center text-slate-400 col-span-full">Abhi tak koi match result nahi.</div>';
 
   // logs
@@ -552,6 +572,18 @@ function lWkt() {
   lBall(type === 'runout' ? (parseInt(gv('wRuns')) || 0) : 0, { type, out, f: gv('wF') });
 }
 
+// Points: 1/run, +1 har four, +2 har six, 50+ runs par +10, 20/wicket, 3+ wickets par +10, 10/catch-run out-stumping
+function matchPoints(L) {
+  const pts = {}, add = (id, v) => { if (id) pts[id] = (pts[id] || 0) + v; };
+  L.inn.forEach(inn => {
+    const c = calc(inn);
+    Object.entries(c.bat).forEach(([id, x]) => add(id, x.r + x.f + x.x * 2 + (x.r >= 50 ? 10 : 0)));
+    Object.entries(c.bowl).forEach(([id, x]) => add(id, x.w * 20 + (x.w >= 3 ? 10 : 0)));
+    inn.balls.forEach(b => { if (b.w && b.w.f && ['caught', 'runout', 'stumped'].includes(b.w.type)) add(b.w.f, 10); });
+  });
+  return pts;
+}
+
 function lUndo() {
   const L = state.live; if (!L) return;
   const b = L.inn[L.cur].balls.pop(); if (!b) return;
@@ -574,11 +606,12 @@ function lEndInn() {
     const sc = c => `${c.runs}/${c.wk} (${oc(c.legal)} ov)`;
     const summary = b.runs > a.runs ? `${B.name} won by ${Math.max(1, squad(B.id) - 1 - b.wk)} wickets`
                   : a.runs > b.runs ? `${A.name} won by ${a.runs - b.runs} runs` : 'Match Tied';
+    const pts = matchPoints(L), momId = Object.keys(pts).sort((x, y) => pts[y] - pts[x])[0];
     state.matches.unshift({ id: 'M-' + Date.now(), title: L.title, status: 'COMPLETED',
       teamAName: A.name, teamACode: A.code, teamBName: B.name, teamBCode: B.code,
-      scoreA: sc(a), scoreB: sc(b), summary,
+      scoreA: sc(a), scoreB: sc(b), summary, pts, momId: momId || '', mom: momId ? nm(momId) : '', momPts: pts[momId] || 0,
       uploadedAt: addAuditLog('MATCH COMPLETED (LIVE)', `${L.title}: ${summary}`) });
-    L.done = true; L.summary = summary;
+    L.done = true; L.summary = summary; L.mom = momId ? `${nm(momId)} (${pts[momId]} pts)` : '';
     showToast('Result Matches tab me publish ho gaya!');
   }
   saveState(); renderAll();
@@ -693,7 +726,7 @@ function renderLive() {
         <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${L.done ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400 animate-pulse'}">${L.done ? 'COMPLETED' : 'LIVE'}</span></div>
       ${cs.map((x, i) => `<div class="flex justify-between"><span class="font-bold text-white">${T(L.inn[i].bat)?.name}</span>
         <span class="font-sport font-bold text-xl">${x.runs}/${x.wk} <span class="text-sm text-slate-400">(${oc(x.legal)}/${L.overs})</span></span></div>`).join('')}
-      <p class="text-sm ${L.done ? 'text-emerald-400 font-semibold' : 'text-slate-300'}">${L.done ? L.summary : info}</p>
+      <p class="text-sm ${L.done ? 'text-emerald-400 font-semibold' : 'text-slate-300'}">${L.done ? L.summary + (L.mom ? ' • 🏅 Man of the Match: ' + L.mom : '') : info}</p>
       ${L.done ? '' : `<div><div class="text-xs text-slate-400 mb-2">Is over me</div><div class="flex flex-wrap gap-2">${inn.balls.slice(start).map(chip).join('') || '<span class="text-xs text-slate-500">Naya over</span>'}</div></div>`}
     </div>
     ${L.inn.map((_, i) => i).reverse().map(i => inningsCard(L, i)).join('')}
