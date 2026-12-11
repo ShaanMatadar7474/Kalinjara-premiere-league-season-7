@@ -1073,10 +1073,106 @@
       }
     }
 
+         const pBody = document.getElementById('playersTableBody');
+      if (!filteredPlayers.length) {
+        pBody.innerHTML = `<tr><td colspan="11" class="py-8 text-center text-slate-400">Koi player record nahi mila.</td></tr>`;
+      } else {
+        pBody.innerHTML = filteredPlayers.map((p, i) => {
+          const sr = p.balls > 0 ? ((p.runs / p.balls) * 100).toFixed(1) : '0.0';
+          return `
+            <tr class="hover:bg-white/[0.02]">
+              <td class="py-3.5 px-4 font-sport font-bold text-slate-400">#${i + 1}</td>
+              <td class="py-3.5 px-4">
+                <div class="font-bold text-white">${p.name}</div>
+                <div class="text-[11px] text-slate-400">${p.role} • ${p.matches}M</div>
+              </td>
+              <td class="py-3.5 px-4">
+                <span class="px-2 py-0.5 rounded bg-slate-800 text-amber-400 font-sport text-xs font-bold">${getTeamCode(p.teamId)}</span>
+              </td>
+              <td class="py-3.5 px-3 text-center font-bold text-white">${p.runs}</td>
+              <td class="py-3.5 px-3 text-center text-slate-400">${p.balls}</td>
+              <td class="py-3.5 px-3 text-center text-slate-300">${p.fours}</td>
+              <td class="py-3.5 px-3 text-center font-bold text-amber-400">${p.sixes}</td>
+              <td class="py-3.5 px-3 text-center text-slate-300 font-mono text-xs">${sr}</td>
+              <td class="py-3.5 px-3 text-center font-bold text-purple-400">${p.wickets}</td>
+              <td class="py-3.5 px-4 text-right text-[11px] text-slate-400">${p.updatedAt || '-'}</td>
+              <td class="py-3.5 px-4 text-right admin-col ${isAdmin ? '' : 'hidden'} space-x-2">
+                <button onclick="editPlayer('${p.id}')" class="text-xs text-amber-400 hover:underline">Edit</button>
+                <button onclick="deletePlayer('${p.id}')" class="text-xs text-rose-400 hover:underline">Del</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // Render Matches
+      const matchesList = document.getElementById('matchesList');
+      if (!state.matches.length) {
+        matchesList.innerHTML = `<div class="glass-card rounded-2xl p-8 text-center text-slate-400 col-span-full">Abhi tak koi match upload nahi kiya gaya hai.</div>`;
+      } else {
+        matchesList.innerHTML = state.matches.map(m => {
+          const badgeColor = m.status === 'LIVE'
+            ? 'bg-rose-500/20 text-rose-400 border-rose-500/30 animate-pulse'
+            : m.status === 'COMPLETED'
+              ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
+              : 'bg-sky-500/20 text-sky-400 border-sky-500/30';
+          return `
+            <div class="glass-card rounded-2xl p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="font-sport font-bold text-sm text-amber-400">${m.title}</span>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badgeColor}">${m.status}</span>
+                  ${isAdmin ? `<button onclick="deleteMatch('${m.id}')" class="text-xs text-rose-400 hover:underline">Del</button>` : ''}
+                </div>
+              </div>
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between bg-slate-900/80 px-3.5 py-2.5 rounded-xl">
+                  <span class="font-bold text-white">${m.teamAName} <span class="text-xs text-slate-400">(${m.teamACode})</span></span>
+                  <span class="font-sport font-bold text-amber-400">${m.scoreA}</span>
+                </div>
+                <div class="flex items-center justify-between bg-slate-900/80 px-3.5 py-2.5 rounded-xl">
+                  <span class="font-bold text-white">${m.teamBName} <span class="text-xs text-slate-400">(${m.teamBCode})</span></span>
+                  <span class="font-sport font-bold text-amber-400">${m.scoreB}</span>
+                </div>
+              </div>
+              <div class="pt-2 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
+                <span class="text-emerald-400 font-semibold">${m.summary}</span>
+                <span class="text-[11px] text-slate-500">Stamped: ${m.uploadedAt}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Render Audit Logs (Full & Home Preview)
+      const auditList = document.getElementById('auditLogList');
+      const homeLogs = document.getElementById('homeRecentLogs');
+
+      if (!state.logs.length) {
+        auditList.innerHTML = `<div class="glass-card rounded-2xl p-8 text-center text-slate-400">Koi timestamp log maujood nahi hai.</div>`;
+        homeLogs.innerHTML = `Abhi tak koi record upload nahi hua hai. Admin Login karke data add karein.`;
+      } else {
+        const logCard = (l) => `
+          <div class="glass-card rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-l-2 border-l-emerald-500">
+            <div>
+              <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[10px] font-bold uppercase tracking-wider">${l.action}</span>
+              <p class="text-sm text-white font-medium mt-1">${l.details}</p>
+            </div>
+            <div class="text-left sm:text-right shrink-0">
+              <div class="text-xs font-mono text-amber-400">${l.timestamp}</div>
+              <div class="text-[11px] text-slate-500">Verified by ${l.by}</div>
+            </div>
+          </div>
+        `;
+        auditList.innerHTML = state.logs.map(logCard).join('');
+        homeLogs.innerHTML = state.logs.slice(0, 4).map(logCard).join('');
+      }
+    }
+
+    // Initialize App
     loadState();
     renderAll();
   </script>
 </body>
 </html>
 
-      
